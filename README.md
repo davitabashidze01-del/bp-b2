@@ -4,7 +4,7 @@
 გრამატიკა ქართული ახსნით, „ააწყე წინადადება“, თარგმანი, ლაპარაკი, ტექსტის გააზრება, წერითი დავალებები,
 გამოცდის სიმულაცია, რეალური პროგრესი. მუშაობს offline-ც.
 
-ლინკი (Google-ში არ ჩანს, noindex): https://davitabashidze01-del.github.io/bp-b2/
+ლინკი (Google-ში არ ჩანს, noindex): https://davitabashidze01-del.github.io/nextlevel/
 
 ## ფაილები
 - `index.html`, `app.css`, `app.js`: აპი (build-ის გარეშე)
