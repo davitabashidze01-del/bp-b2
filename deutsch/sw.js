@@ -1,5 +1,5 @@
-const C="deutsch-v2";
-const F=["./","index.html","app.js?v=2","app.css?v=2","data.js?v=2","manifest.json","icon-192.png","icon-512.png"];
+const C="deutsch-v3";
+const F=["./","index.html","app.js?v=3","app.css?v=3","data.js?v=3","manifest.json","icon-192.png","icon-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("deutsch-")&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{

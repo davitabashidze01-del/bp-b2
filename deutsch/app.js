@@ -82,6 +82,19 @@ const dueList = () => ALL.filter(w => S.w[w.de] && S.w[w.de].b >= 1 && S.w[w.de]
 
 /* ---------- day plan ---------- */
 const unlocked = i => S.all || i === 0 || (S.les[i - 1] || 0) >= 1;
+const stageWords = a => [...new Set(LES.slice(0, a).flatMap(l => l.c || []).flatMap(id => CAT[id].words.map(w => w.de)))].map(de => ALLMAP.get(de));
+const A1W = stageWords(15), A2W = ALL;
+function todayWords(d) { const l = LES[d]; if (l.test) return null; const prev = new Set(LES.slice(0, d).flatMap(x => x.c || [])); const fresh = l.c.filter(c => !prev.has(c)); const ws = [...new Map(fresh.flatMap(c => CAT[c].words).map(w => [w.de, w])).values()]; return {n: ws.filter(w => box(w.de) < 1).length, all: ws.length, rev: !fresh.length}; }
+function goalCard(d) {
+  const kn = known(ALL), tw = todayWords(d), a1 = known(A1W);
+  const left = LES.slice(d).filter(l => !l.test).length || 1;
+  return `<div class="card goal2"><div class="gt"><div><b>სიტყვების მიზანი</b><div class="mut sm">აპში ${ALL.length} სიტყვა · ოფიციალურად A1 ≈ 650, A2 ≈ 1300</div></div><div class="big">${kn} <small>/ ${ALL.length}</small></div></div>
+  <div class="meter"><i style="width:${Math.round(kn / ALL.length * 100)}%"></i></div>
+  <div class="st"><div><span class="mut">დღეს</span><b>${tw ? (tw.rev ? 'გამეორება' : '+' + tw.n + ' ახალი') : 'გამოცდა'}</b><span class="mut">${tw && !tw.rev ? 'სულ ' + tw.all + ' სიტყვა ამ თემაში' : 'ძველი სიტყვები'}</span></div>
+  <div><span class="mut">A1 ეტაპი</span><b>${a1} / ${A1W.length}</b><span class="mut">სიტყვა</span></div>
+  <div><span class="mut">A2 ეტაპი</span><b>${kn} / ${A2W.length}</b><span class="mut">სიტყვა</span></div>
+  <div><span class="mut">საშუალოდ</span><b>~${Math.ceil(Math.max(0, ALL.length - kn) / left)}</b><span class="mut">ახალი სიტყვა დღეში</span></div></div></div>`;
+}
 const doneDays = () => Object.values(S.les).filter(c => c >= 1).length;
 const curDay = () => { for (let i = 0; i < LES.length; i++) if (!(S.les[i] >= 1)) return i; return LES.length - 1; };
 const lessonPool = i => { const l = LES[i]; if (!l.test) return {cats: l.c, gs: l.g}; const a = i < 15 ? 0 : 15; const cats = new Set(), gs = new Set(); for (let k = a; k < i; k++) { (LES[k].c || []).forEach(x => cats.add(x)); (LES[k].g || []).forEach(x => gs.add(x)); } return {cats: [...cats], gs: [...gs]}; };
@@ -132,18 +145,19 @@ function drawToday() {
     if (u) path += `${i ? '</div>' : ''}<div class="unit"><b>${u[1]}</b><span class="mut sm">${u[2]}</span></div><div class="path">`;
     const c = S.les[i] || 0, un = unlocked(i);
     const cls = i === d ? 'cur' : c >= 1 ? 'done' : un ? 'open' : 'lock';
-    const x = Math.round(Math.sin(i * .85) * 34);
+    const x = Math.round(Math.sin(i * .85) * 22);
     path += `<div class="nw" style="--x:${x}px"><button class="node ${cls}" data-a="node" data-i="${i}" aria-label="დღე ${i + 1}">${i + 1}</button><div class="nl">${esc(l.t)}<span class="dots">${[0, 1, 2].map(k => `<i class="${k < c ? 'on' : ''}"></i>`).join('')}</span><small>${l.test ? 'გამოცდა' : (l.c || []).map(id => CAT[id].words.length).reduce((a, b) => a + b, 0) + ' სიტყვა · ' + (l.g || []).map(g => GR[g].t).join(', ')}</small></div></div>`;
   });
   path += '</div>';
   $('#v-today').innerHTML = `
   <p class="kick">გავლილი დღეები: ${doneDays()} · ${d < 15 ? 'A1' : 'A2'}</p>
   <h1>${esc(LES[d].t)}</h1>
+  ${goalCard(d)}
   <div class="day">
     <div class="dayhead"><div><b>დღევანდელი გეგმა</b><div class="mut sm">${doneN} / 5 ბლოკი · ${studied} / ${S.mins} წუთი</div></div>
     <select id="mins" aria-label="დღიური დრო" style="width:auto">${[30, 45, 60].map(v => `<option value="${v}" ${S.mins === v ? 'selected' : ''}>${v} წთ დღეში</option>`).join('')}</select></div>
     <div class="meter"><i style="width:${Math.min(100, studied / S.mins * 100)}%"></i></div>
-    <div class="blocks">${plan.map((b, k) => `<button class="blk ${b.done ? 'done' : ''}" data-a="blk" data-d="${d}" data-k="${k}"><span class="ck"></span><span><b>${b.t}</b><small>${esc(b.sub)}</small></span><span class="mins"><em>${Math.round((dt[b.s] || 0) / 60)}</em> / ${Math.round(b.m)} წთ</span></button>`).join('')}</div>
+    <div class="blocks">${plan.map((b, k) => `<button class="blk s-${b.s} ${b.done ? 'done' : ''}" data-a="blk" data-d="${d}" data-k="${k}"><span class="ck"></span><span><b>${b.t}</b><small>${esc(b.sub)}</small></span><span class="mins"><em>${Math.round((dt[b.s] || 0) / 60)}</em> / ${Math.round(b.m)} წთ</span></button>`).join('')}</div>
   </div>
   ${dueList().length ? `<div class="card row"><span style="flex:3">გასამეორებელი სიტყვები: <b>${dueList().length}</b><br><span class="mut sm">მეხსიერების მრუდის მიხედვით დღეს უნდა გაიმეორო</span></span><button class="pri" data-a="review">გამეორება</button></div>` : ''}
   <h2>გზა</h2>
@@ -156,7 +170,7 @@ function openNode(i) {
   ${l.test ? `<p>შემაჯამებელი ტესტი ${i < 15 ? 'A1' : 'A2'} დონის ყველა გაკვეთილიდან: სიტყვები, ფრაზები, გრამატიკა. გასავლელია 70%.</p>` :
   `<p><b>სიტყვები:</b> ${l.c.map(id => `<a href="#w-${id}">${esc(CAT[id].t)}</a>`).join(', ')}</p><p><b>გრამატიკა:</b> ${l.g.map(g => `<a href="#g-${g}">${esc(GR[g].t)}</a>`).join(', ')}</p>`}
   <p class="mut sm">გავლილი დონე: ${c} / 3</p>
-  ${un ? `<div class="blocks">${plan.map((b, k) => `<button class="blk ${b.done ? 'done' : ''}" data-a="blk" data-d="${i}" data-k="${k}"><span class="ck"></span><span><b>${b.t}</b><small>${esc(b.sub)}</small></span><span class="mins">${Math.round(b.m)} წთ</span></button>`).join('')}</div>
+  ${un ? `<div class="blocks">${plan.map((b, k) => `<button class="blk s-${b.s} ${b.done ? 'done' : ''}" data-a="blk" data-d="${i}" data-k="${k}"><span class="ck"></span><span><b>${b.t}</b><small>${esc(b.sub)}</small></span><span class="mins">${Math.round(b.m)} წთ</span></button>`).join('')}</div>
   <p></p><button class="pri wide" data-a="start" data-i="${i}">${c === 0 ? 'გაკვეთილის დაწყება' : c >= 3 ? 'გამეორება' : 'დონე ' + (c + 1)}</button>` : '<p>ჯერ წინა დღის გაკვეთილი გაიარე.</p>'}
   <p></p><button class="ghost wide" data-a="close">დახურვა</button>`);
 }
@@ -308,7 +322,7 @@ function drawStats() {
   <h2>დროის განაწილება და გეგმა</h2><p class="mut sm">ზოლი — შენი ფაქტობრივი წილი, ხაზი — ამ კვირის გეგმა.</p>
   ${SECS.map(([k, n, c]) => `<div class="hb"><span>${n}</span><span class="t"><i style="width:${pc(tot[k], studyAll)}%;background:${c}"></i><s style="left:${avgShare[k] * 100}%"></s></span><span class="mut">${fmtMin(tot[k])}</span></div>`).join('')}
   <h2>რა ისწავლე</h2>
-  ${[['სიტყვები (ნასწავლი)', kn, ALL.length], ['სიტყვები (მყარად)', so, ALL.length], ['გრამატიკის თემები (80%+)', gDone, GRAM.length], ['გამოთქმის ნაწილები', Object.keys(S.ph).length, PHON.length], ['წაკითხული ტექსტები', Object.keys(S.r).length, TX.length], ['წერითი დავალებები', Object.keys(S.wr).length, TASKS.length], ['ხმამაღლა ნათქვამი ფრაზები', Math.min(S.sp, ALLP.length), ALLP.length]].map(([n, a, b]) => `<div class="hb"><span>${n}</span><span class="t"><i style="width:${pc(a, b)}%;background:var(--acc)"></i></span><span class="mut">${a} / ${b}</span></div>`).join('')}
+  ${[['A1 ეტაპის სიტყვები', known(A1W), A1W.length], ['A2 ეტაპის სიტყვები (სულ)', kn, ALL.length], ['სიტყვები (მყარად)', so, ALL.length], ['გრამატიკის თემები (80%+)', gDone, GRAM.length], ['გამოთქმის ნაწილები', Object.keys(S.ph).length, PHON.length], ['წაკითხული ტექსტები', Object.keys(S.r).length, TX.length], ['წერითი დავალებები', Object.keys(S.wr).length, TASKS.length], ['ხმამაღლა ნათქვამი ფრაზები', Math.min(S.sp, ALLP.length), ALLP.length]].map(([n, a, b]) => `<div class="hb"><span>${n}</span><span class="t"><i style="width:${pc(a, b)}%;background:var(--acc)"></i></span><span class="mut">${a} / ${b}</span></div>`).join('')}
   <h2>როგორ სწავლობს შენი ტვინი</h2>
   <div class="card">
   <h3 style="margin-top:0">1. სწავლის სიჩქარე</h3>
@@ -343,7 +357,7 @@ function drawStats() {
 
 /* ---------- sessions ---------- */
 let Q = null, MODE = null, FC = null, SP = null;
-function openSes() { $('#ses').hidden = false; document.body.classList.add('lock'); }
+function openSes() { $('#ses').dataset.s = SEC; $('#ses').hidden = false; document.body.classList.add('lock'); }
 function closeSes() { $('#ses').hidden = true; $('#ses').innerHTML = ''; document.body.classList.remove('lock'); Q = FC = SP = null; MODE = null; try { if (TTS) speechSynthesis.cancel(); } catch (e) {} route(); }
 function opts4(ans, pool, key, fb = ALL) { const seen = new Set([ans]), ds = []; for (const src of [shuf(pool), shuf(fb)]) { for (const x of src) { const v = x[key]; if (!seen.has(v)) { seen.add(v); ds.push(v); } if (ds.length === 3) break; } if (ds.length === 3) break; } const o = shuf([ans, ...ds]); return {opts: o, ans: o.indexOf(ans)}; }
 const toks = s => s.replace(/[.,!?]/g, '').split(/\s+/).filter(Boolean);
