@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Deutsch A1–A2</title>
+<meta name="claude:search" content="A German learning app for Georgian speakers, from A1 to A2 in 30 days. A daily plan splits 30 to 60 minutes between reading, words, grammar, writing and speaking, and a step-by-step path unlocks lessons like a language-learning game. It has situation vocabulary (shop, restaurant, airport, hotel, doctor), grammar drills, graded reading texts, email writing tasks and a progress page with study time and learning-rate analytics. Minimal light design with automatic dark mode; installable and works offline.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="გერმანული A1–A2 ქართულად: დღის გეგმა, კითხვა, სიტყვები, გრამატიკა, წერა, ლაპარაკი და პროგრესის ანალიტიკა. მუშაობს offline.">
+<meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131417" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Deutsch">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Georgian:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="app.css?v=1">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#today"><span class="logo">De</span><span>Deutsch A1–A2</span></a>
+  <div class="stats" id="topstats" aria-live="polite"></div>
+</header>
+<main id="app">
+  <section id="v-today" class="view"></section>
+  <section id="v-read" class="view" hidden></section>
+  <section id="v-words" class="view" hidden></section>
+  <section id="v-grammar" class="view" hidden></section>
+  <section id="v-write" class="view" hidden></section>
+  <section id="v-stats" class="view" hidden></section>
+  <noscript><p>აპის გამოსაყენებლად ჩართე JavaScript.</p></noscript>
+</main>
+<nav class="tabs" id="tabs">
+  <a href="#today" data-t="today"><svg viewBox="0 0 24 24"><path d="M6 20c0-4 12-4 12-8s-12-4-12-8"/><circle cx="6" cy="20" r="1.6"/><circle cx="6" cy="4" r="1.6"/></svg>გზა</a>
+  <a href="#read" data-t="read"><svg viewBox="0 0 24 24"><path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z"/></svg>კითხვა</a>
+  <a href="#words" data-t="words"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h5"/></svg>სიტყვები</a>
+  <a href="#grammar" data-t="grammar"><svg viewBox="0 0 24 24"><path d="M5 19 10 5h1l5 14M7 14h7"/><path d="M17 9h3M18.5 7.5v3"/></svg>გრამატიკა</a>
+  <a href="#write" data-t="write"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/></svg>წერა</a>
+  <a href="#stats" data-t="stats"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>პროგრესი</a>
+</nav>
+<div id="ses" hidden></div>
+<div id="sheet" hidden></div>
+<script src="data.js?v=1"></script>
+<script src="app.js?v=1"></script>
+<script>if("serviceWorker" in navigator&&location.protocol==="https:")window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>
