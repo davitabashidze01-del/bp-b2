@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://davitabashidze01-del.github.io/bp-b2/sitemap.xml
