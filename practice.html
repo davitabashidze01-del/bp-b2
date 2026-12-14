@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Business English: ყოველდღიური ვარჯიში</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;600;700&family=Space+Grotesk:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0b10,#eef0f8);--mut:light-dark(#4a5068,#a3aac4);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#d5dcf5,#27304f);--blue:#1240e0;--ok:light-dark(#0b7a3b,#4ade80);--bad:light-dark(#c0262d,#f87171);--okbg:light-dark(#e3f6ea,#0f2a1b);--badbg:light-dark(#fde8e8,#2d1215)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans Georgian",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--blue);color:#fff;padding:18px 16px 0}
+header .in,main{max-width:760px;margin:0 auto}
+h1{font:700 30px/1.08 "Space Grotesk","Noto Sans Georgian",sans-serif;margin:0 0 4px}
+header p{margin:0 0 14px;opacity:.9;font-size:15px}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;color:#fff;text-decoration:none;padding:10px 14px;border-radius:10px 10px 0 0;font-weight:600;font-size:15px;opacity:.85}
+nav a.on{background:var(--bg);color:var(--blue);opacity:1}
+main{padding:18px 16px 60px}
+h2{font:700 22px/1.2 "Noto Sans Georgian",sans-serif;margin:6px 0 12px}
+.units{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;padding:8px 14px}
+.plan button:disabled{opacity:.5;cursor:default}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.units button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.big{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:600}
+.card{background:var(--zone);border-radius:14px;padding:18px;margin-bottom:14px}
+.flash{min-height:190px;display:flex;flex-direction:column;justify-content:center;text-align:center;cursor:pointer;user-select:none}
+.flash .t{font:700 26px/1.2 "Space Grotesk",sans-serif;color:var(--blue)}
+.flash .d{font-size:17px}.flash .k{font-size:18px;font-weight:600;margin-top:8px}
+.flash small{color:var(--mut);margin-top:10px;display:block}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row .sp{flex:1}
+.q{font-size:18px;font-weight:600;margin-bottom:12px}
+.opts{display:grid;gap:8px}
+.opts button{text-align:start;padding:10px 14px}
+.opts button.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok);font-weight:600}
+.opts button.bad{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.why{margin-top:12px;padding:12px;border-inline-start:4px solid var(--blue);background:var(--bg);border-radius:8px;font-size:15px}
+.meta{color:var(--mut);font-size:14px}
+.score{font:700 44px/1 "Space Grotesk",sans-serif;color:var(--blue)}
+textarea{width:100%;font:16px/1.5 inherit;font-family:inherit;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:90px}
+.plan{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.plan li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:start;background:var(--zone);border-radius:12px;padding:12px}
+.plan b{font:700 18px "Space Grotesk",sans-serif;color:var(--blue)}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 2px}.bar i{display:block;height:100%;background:var(--blue)}
+.goal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.goal div{background:var(--zone);border-radius:12px;padding:12px}
+.goal b{display:block;font:700 26px "Space Grotesk",sans-serif;color:var(--blue)}
+ul.v{padding-inline-start:20px;margin:6px 0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"></head>
+<body>
+<header><div class="in">
+<h1>Business English B2: ვარჯიში</h1>
+<p>Unit 1–5 · ლექსიკა, გრამატიკა, ტერმინები, თარგმანი, ტესტი</p>
+<nav id="nav">
+<a href="#today">დღის გეგმა</a><a href="#steps">საფეხურები</a><a href="#words">ბარათები</a><a href="#translate">თარგმანი</a><a href="#test">მინი-გამოცდა</a>
+</nav></div></header>
+<main id="app"><p>იტვირთება…</p></main>
+<script>
+{
+const U={1:"Corporate culture",2:"Training & development",3:"Finance",4:"Digital business",5:"Performance"};
+// [unit, term, english definition, georgian]
+const V=[
+[1,"corporate culture","the values, beliefs and behaviour that are normal in a company; 'how things are done around here'","კორპორაციული კულტურა"],
+[1,"company hierarchy","staff organised into levels, where higher levels have authority over lower levels","კომპანიის იერარქია"],
+[1,"company values","principles and practices that an organisation thinks are important","კომპანიის ღირებულებები"],
+[1,"retention","a company's ability to keep its employees and stop them leaving","თანამშრომლების შენარჩუნება"],
+[1,"staff turnover","the rate at which employees leave a company and are replaced","კადრების დენადობა"],
+[1,"sabbatical","a fixed period of agreed leave from work to study or travel","შემოქმედებითი შვებულება"],
+[1,"promotion","a move to a higher, better-paid position","დაწინაურება"],
+[1,"work-life balance","a healthy division of time between your job and your private life","ბალანსი სამსახურსა და პირად ცხოვრებას შორის"],
+[1,"perks","extra benefits you get from your job, e.g. free gym or snacks","დამატებითი შეღავათები"],
+[1,"dress code","rules about what clothes people can wear at work","ჩაცმის წესები"],
+[1,"pay off","to be successful after effort or investment","გამართლება, შედეგის მოტანა"],
+[1,"survey","asking many people questions to find out their opinions","გამოკითხვა"],
+[1,"convince","to make someone believe or agree with something","დარწმუნება"],
+[1,"menial tasks","boring, routine work that needs little skill","მარტივი, რუტინული სამუშაო"],
+[1,"employee engagement","how involved and enthusiastic staff feel about their work","თანამშრომლის ჩართულობა"],
+[2,"career development","learning and improving your skills so you can progress to better jobs","კარიერული განვითარება"],
+[2,"induction programme","a programme that introduces new employees to a job or organisation","ახალი თანამშრომლის ადაპტაციის პროგრამა"],
+[2,"job-related training","training that helps employees do their current job better","სამუშაოსთან დაკავშირებული ტრენინგი"],
+[2,"mentor","an experienced person who advises and helps a less experienced one","მენტორი"],
+[2,"mentee","a person who is helped by a mentor","მენტორის მიერ დახმარებული პირი"],
+[2,"emotional intelligence","the ability to control your emotions and understand others","ემოციური ინტელექტი"],
+[2,"skill set","the particular abilities a person has or has learnt","უნარების ნაკრები"],
+[2,"competency","the ability to do something to an acceptable level","კომპეტენცია"],
+[2,"blended learning","learning that combines online study and face-to-face meetings","შერეული სწავლება"],
+[2,"in-house training","training organised inside the company, by its own staff","შიდა ტრენინგი კომპანიაში"],
+[2,"rapport","a good understanding with someone and an ability to communicate well","კარგი ურთიერთობა, ურთიერთგაგება"],
+[2,"benchmarking","measuring quality by comparing something with an accepted standard","შედარება სტანდარტთან (ბენჩმარკინგი)"],
+[3,"commodities","raw goods that are bought and sold, e.g. oil, gold, wheat","სასაქონლო ნედლეული"],
+[3,"bonds","documents that a government or company sells to borrow money and pays interest on","ობლიგაციები"],
+[3,"boom","a period when the economy grows fast and profits are high","ეკონომიკური აღმავლობა"],
+[3,"bust","a sudden failure of a business or the economy","კრახი, ჩამოშლა"],
+[3,"bull market","a market where investors are confident and prices rise","მზარდი ბაზარი (bull)"],
+[3,"bear market","a market where investors are pessimistic and prices fall","დაცემადი ბაზარი (bear)"],
+[3,"recession","a period when a country's economy slows down","რეცესია"],
+[3,"depression","a long period of very low economic activity","დეპრესია (ხანგრძლივი ეკონომიკური ვარდნა)"],
+[3,"mortgage","a loan from a bank to buy a house","იპოთეკური სესხი"],
+[3,"speculation","buying and selling to make a quick profit, with high risk","სპეკულაცია"],
+[3,"bottom line","the final profit or loss of a company","საბოლოო მოგება ან ზარალი"],
+[3,"profitability","the ability of a business to make a profit","მომგებიანობა"],
+[3,"make up ground","to get closer to a competitor who is ahead","ჩამორჩენის დაწევა"],
+[3,"boost","to increase or improve something","გაზრდა, გაძლიერება"],
+[4,"anticipate","to expect that something will happen and prepare for it","წინასწარ განჭვრეტა"],
+[4,"digital disruption","a big change in a market caused by new digital technology","ციფრული რღვევა (ბაზრის გარდაქმნა)"],
+[4,"disruptor","a company that changes a market with a new idea, e.g. Uber","ბაზრის გარდამქმნელი კომპანია"],
+[4,"the cloud","storing data online instead of on your own devices","ღრუბელი (ონლაინ საცავი)"],
+[4,"data mining","analysing large sets of data to find hidden patterns","მონაცემთა მოპოვება/ანალიზი"],
+[4,"consent","permission or agreement","თანხმობა"],
+[4,"data dump","a large amount of data moved from one system to another","მონაცემთა მასიური გადატანა"],
+[4,"conversion","the number of sales per website visit","კონვერსია (გაყიდვები ვიზიტზე)"],
+[4,"platform","a software base where users or businesses meet and trade","პლატფორმა"],
+[4,"innovative","new and original","ინოვაციური"],
+[4,"predictive","able to say what will happen, using past data","პროგნოზირებადი, პროგნოზული"],
+[4,"agile","able to move and change quickly","მოქნილი, სწრაფად ადაპტირებადი"],
+[5,"performance review","a regular meeting to evaluate how well an employee is working (also: appraisal)","შესრულების შეფასება"],
+[5,"reward","something you get for good work, e.g. a bonus","ჯილდო, წახალისება"],
+[5,"incentive","something that encourages people to work harder","სტიმული"],
+[5,"bonus","extra money paid for good work","პრემია"],
+[5,"pay rise","an increase in salary","ხელფასის მატება"],
+[5,"performance-related pay","pay that depends on how well you do your job","შედეგზე დამოკიდებული ანაზღაურება"],
+[5,"demotivate","to make someone less interested or less willing to work","დემოტივირება"],
+[5,"collaboration","working together with others","თანამშრომლობა"],
+[5,"job for life","a job you keep until you retire","სამუდამო სამსახური"],
+[5,"rise through the ranks","to be promoted step by step to a senior position","საფეხურებრივად დაწინაურება"],
+[5,"loyalty","staying with and supporting a company for a long time","ერთგულება"],
+[5,"constructive criticism","helpful comments that show how to improve","კონსტრუქციული კრიტიკა"],
+[5,"benefits","extra things besides salary, e.g. health insurance","სოციალური პაკეტი, შეღავათები"]
+];
+// [unit, question, options, correct index, explanation in Georgian]
+const G=[
+[1,"This time next week, I ___ on a beach during my sabbatical.",["will lie","will be lying","will have lain"],1,"'This time next week' = მოქმედება მომავლის კონკრეტულ მომენტში მიმდინარეობს → Future Continuous: will be + -ing."],
+[1,"By the end of the year, the company ___ 50 new staff.",["will have hired","will be hiring","hires"],0,"'By the end of…' = მოქმედება დასრულდება ამ მომენტამდე → Future Perfect: will have + V3."],
+[1,"By next Monday, I ___ the quarterly report.",["will be finishing","will have finished","finish"],1,"'By next Monday' = დასრულებული იქნება ორშაბათამდე → will have finished."],
+[1,"At 3 p.m. tomorrow, we ___ a meeting with HR.",["will be having","will have had","have had"],0,"კონკრეტული დრო (3 p.m. tomorrow) და მოქმედება ამ დროს მიმდინარეობს → will be having."],
+[1,"By the time you arrive, the meeting ___.",["will be ending","will have ended","ends"],1,"'By the time' + დასრულება → Future Perfect."],
+[1,"In five years, I hope I ___ in a bigger company.",["will be working","will have worked","worked"],0,"მომავალში მიმდინარე, გრძელვადიანი მდგომარეობა → will be working."],
+[2,"All new employees must ___ by their manager.",["train","be trained","be training"],1,"მოდალური ზმნა პასივში: modal + be + V3 → must be trained."],
+[2,"The report should ___ before Friday.",["be finished","finished","be finishing"],0,"should + be + V3 = should be finished."],
+[2,"The training ___ online or face-to-face.",["can deliver","can be delivered","can delivered"],1,"ტრენინგი თვითონ არ აწვდის, მას აწვდიან → პასივი: can be delivered."],
+[2,"The problem ___ earlier. It's too late now.",["should have been solved","should be solved","should solved"],0,"წარსულზე ნანობ → should have been + V3."],
+[2,"Mentors ___ to every new member of staff.",["will be assigned","will assign","will be assigning"],0,"Mentors არ ანიჭებენ, მათ ანიჭებენ → will be assigned."],
+[2,"Online courses ___ at any time of day.",["may be taken","may take","may been taken"],0,"may + be + V3. 'may been' არასწორია."],
+[3,"Prices are ___ to rise after the announcement. Everyone expects it.",["bound","unlikely","doubt"],0,"be bound to = თითქმის 100% მოხდება."],
+[3,"There is ___ chance that the bank will fail. It is very strong.",["a good","little","definitely"],1,"little chance = თითქმის არ არის შანსი."],
+[3,"The market will ___ recover next year, but nobody is sure.",["definitely","probably","certainly"],1,"'nobody is sure' → probably (ალბათ), არა definitely."],
+[3,"Choose the correct word order:",["We have always invested carefully.","We always have invested carefully.","We have invested always carefully."],0,"ზმნიზედა always დგას დამხმარე ზმნის (have) შემდეგ და მთავარი ზმნის წინ."],
+[3,"Choose the correct word order:",["She is often late for meetings.","She often is late for meetings.","She is late often for meetings."],0,"to be-სთან ზმნიზედა დგას be-ს შემდეგ: is often."],
+[3,"Investors ___ lose money if they don't diversify.",["may well","are bound","certainly to"],0,"may well = საკმაოდ სავარაუდოა. 'are bound' to-ს გარეშე არასწორია."],
+[4,"If you click here, the app ___.",["opens","would open","opened"],0,"Zero conditional (ზოგადი ფაქტი): If + present, present."],
+[4,"If we launch in March, we ___ more users.",["reach","will reach","would reach"],1,"First conditional (რეალური მომავალი): If + present, will + V."],
+[4,"If I ___ you, I would develop voice recognition.",["am","were","will be"],1,"Second conditional (წარმოსახვითი): If + past (were), would + V."],
+[4,"___ a company develops its digital business, it loses its edge.",["If","Unless","Provided"],1,"unless = if … not. თუ არ განავითარებს → კარგავს უპირატესობას."],
+[4,"We offer a discount ___ they buy more than 20 units.",["unless","on condition that","as if"],1,"on condition that = მხოლოდ იმ შემთხვევაში, თუ."],
+[4,"The system works ___ it receives data from your phone.",["as long as","unless","even"],0,"as long as = თუკი, იმ პირობით რომ."],
+[4,"We ___ better services if we managed technology better.",["will enjoy","would enjoy","enjoy"],1,"If + past (managed) → would + V. Second conditional."],
+[5,"___ the bonus was small, the staff were happy.",["Despite","Although","However"],1,"Although + სრული წინადადება (subject + verb)."],
+[5,"___ the low pay, she stayed with the company.",["Although","Despite","Even though"],1,"Despite + არსებითი სახელი (the low pay), წინადადების გარეშე."],
+[5,"The rewards motivated some staff. ___, others felt demotivated.",["However","Although","Despite"],0,"However იწყებს ახალ წინადადებას და მძიმე მოსდევს."],
+[5,"___ he worked hard, he didn't get a promotion.",["In spite of","Even though","Whereas"],1,"Even though + subject + verb = მიუხედავად იმისა, რომ."],
+[5,"Some companies reward individuals, ___ others reward teams.",["whereas","despite","however"],0,"whereas = მაშინ როცა (ორი რამის დაპირისპირება ერთ წინადადებაში)."],
+[5,"In spite ___ the criticism, the manager kept the system.",["that","of","to"],1,"in spite of + noun. 'In spite that' არასწორია."],
+[3,"She works for ___ international bank in ___ London.",["an / –","a / the","the / a"],0,"ხმოვნით დაწყებულ სიტყვამდე an; ქალაქის სახელთან არტიკლი არ იწერება."],
+[5,"The manager decided to ___ the problem in the next meeting.",["bring up","bring in","bring out"],0,"bring up = თემის წამოწევა, განხილვაზე გამოტანა."]
+];
+// [unit, georgian, model english]
+const T=[
+[1,"კომპანიის კულტურა გავლენას ახდენს თანამშრომლების შენარჩუნებაზე.","Company culture affects employee retention."],
+[1,"ბევრი ახალგაზრდა თანამშრომელი ბალანსს ანიჭებს უპირატესობას ხელფასთან შედარებით.","Many young employees value work-life balance more than salary."],
+[1,"წლის ბოლომდე ჩვენ დავასრულებთ პროექტს.","We will have finished the project by the end of the year."],
+[2,"ყველა ახალმა თანამშრომელმა უნდა გაიაროს ადაპტაციის პროგრამა.","All new employees must complete an induction programme."],
+[2,"ტრენინგი შეიძლება ჩატარდეს ონლაინ.","The training can be delivered online."],
+[2,"მენტორი ეხმარება ახალ თანამშრომელს უნარების განვითარებაში.","A mentor helps a new employee to develop their skills."],
+[3,"რეცესიის დროს ინვესტორები ფრთხილობენ.","During a recession, investors are cautious."],
+[3,"ფასები, დიდი ალბათობით, გაიზრდება.","Prices are likely to rise."],
+[4,"თუ კომპანია ციფრულ ტექნოლოგიებს არ გამოიყენებს, ის კონკურენტებთან წააგებს.","If a company doesn't use digital technology, it will lose to its competitors."],
+[4,"მომხმარებლის თანხმობის გარეშე მონაცემების გამოყენება არ შეიძლება.","Data cannot be used without the customer's consent."],
+[5,"მიუხედავად დაბალი ხელფასისა, ის კომპანიაში დარჩა.","Despite the low salary, he stayed with the company."],
+[5,"შესრულების შეფასება წელიწადში ორჯერ ტარდება.","Performance reviews are carried out twice a year."],
+[5,"ზოგიერთი ფიქრობს, რომ პრემიები თანამშრომლებს ამოტივირებს.","Some people think that bonuses motivate employees."]
+];
+
+const RULE={
+1:"<strong>Future Continuous</strong>: will be + V-ing. მოქმედება <em>მიმდინარეობს</em> მომავლის კონკრეტულ მომენტში: <em>This time tomorrow I will be working.</em><br><strong>Future Perfect</strong>: will have + V3. მოქმედება <em>დასრულდება</em> რაღაც მომენტამდე (by Friday, by the time…): <em>By Friday I will have finished.</em>",
+2:"<strong>მოდალური ზმნა პასივში</strong>: modal + be + V3. <em>must be trained, can be delivered, should be finished.</em><br>წარსულზე: modal + have been + V3. <em>It should have been solved.</em>",
+3:"<strong>დარწმუნებულობა</strong>: definitely / certainly / be bound to (≈100%) → likely / probably / may well → might / unlikely / little chance (≈0%).<br><strong>ზმნიზედის ადგილი</strong>: მთავარი ზმნის წინ (<em>We often invest</em>), be-ს შემდეგ (<em>She is often late</em>), დამხმარე ზმნის შემდეგ (<em>We have always invested</em>).",
+4:"<strong>0</strong>: If + present, present (ფაქტი). <strong>1</strong>: If + present, will + V (რეალური მომავალი). <strong>2</strong>: If + past, would + V (წარმოსახვითი; If I were…).<br><strong>unless</strong> = if not. <strong>as long as / provided (that) / on condition that</strong> = მხოლოდ თუ.",
+5:"<strong>although / even though</strong> + subject + verb. <strong>despite / in spite of</strong> + noun ან V-ing. <strong>However,</strong> ახალი წინადადების დასაწყისში, მძიმით. <strong>whereas</strong> = მაშინ როცა (ორი ფაქტის დაპირისპირება)."};
+// [unit, sentence, answer, distractor x3]
+const GAP=[
+[1,"The company introduced flexible hours to improve staff ___.","retention","promotion","survey","dress code"],
+[1,"She took a three-month ___ to travel in Asia.","sabbatical","promotion","perks","survey"],
+[1,"High ___ costs the company a lot of money every year, because people keep leaving.","staff turnover","company values","work-life balance","dress code"],
+[1,"Free lunches and a gym are nice ___, but they don't solve stress.","perks","menial tasks","surveys","hierarchy"],
+[1,"After five years, she finally got a ___ to senior manager.","promotion","sabbatical","retention","survey"],
+[2,"On his first day, Tom joined a two-day ___ for new staff.","induction programme","benchmarking","rapport","skill set"],
+[2,"The course combines online lessons and classroom meetings. This is called ___.","blended learning","in-house training","benchmarking","competency"],
+[2,"A good manager builds ___ with the team, so people communicate easily.","rapport","benchmarking","mentee","standards"],
+[2,"Leaders need strong ___ to control their feelings and understand others.","emotional intelligence","blended learning","induction programme","benchmarking"],
+[3,"In a ___, investors are optimistic and prices go up.","bull market","bear market","recession","depression"],
+[3,"Many families took out a ___ to buy a house.","mortgage","bond","commodity","boom"],
+[3,"The economy slowed down and the country went into ___.","recession","boom","bull market","profitability"],
+[3,"The ___ shows whether the company made a profit or a loss in the end.","bottom line","speculation","mortgage","boom"],
+[4,"Users must give their ___ before we collect their data.","consent","conversion","platform","data dump"],
+[4,"We store all our files in ___, so we can open them anywhere.","the cloud","data mining","consent","conversion"],
+[4,"Uber was a big ___ in the taxi market.","disruptor","consent","data dump","tool"],
+[4,"Many people visit our website, but few buy. Our ___ rate is low.","conversion","consent","cloud","disruption"],
+[5,"Her manager gave her ___: clear advice on how to improve.","constructive criticism","job for life","loyalty","pay rise"],
+[5,"In the past, many people expected a ___ and stayed with one company until they retired.","job for life","bonus","performance review","incentive"],
+[5,"Every six months, employees have a ___ with their manager to discuss their work.","performance review","job for life","loyalty","collaboration"],
+[5,"Working in teams improves ___ between departments.","collaboration","demotivate","pay rise","job for life"]
+];
+const LV=[
+{n:"სიტყვა → ქართული",d:"ინგლისური ტერმინი, აირჩიე ქართული მნიშვნელობა. ყველაზე მარტივი.",r:()=>vq(1)},
+{n:"ქართული → სიტყვა",d:"ქართული მნიშვნელობა, აირჩიე ინგლისური ტერმინი.",r:()=>vq(2)},
+{n:"გრამატიკის წესი + ვარჯიში",d:"ჯერ წაიკითხე წესი, მერე 3 პასუხიდან აირჩიე სწორი.",r:()=>gq(true)},
+{n:"განმარტება → ტერმინი",d:"ინგლისური განმარტება, აირჩიე ტერმინი. შუალედურის ფორმატი.",r:()=>vq(3)},
+{n:"სიტყვა ტექსტში",d:"ჩასვი სწორი ბიზნეს-ტერმინი წინადადებაში. შუალედურის ფორმატი.",r:()=>xq()},
+{n:"გამოცდის დონე",d:"15 შერეული კითხვა, მინიშნებების გარეშე. შედეგი ბოლოს.",r:()=>exam()}];
+const PASS=.7;
+const $=s=>document.querySelector(s),app=$("#app");
+let unit=1;
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>unit?a.filter(x=>x[0]==unit):a;
+const unitBar=()=>`<div class="units">${["ყველა",1,2,3,4,5].map((u,i)=>`<button data-u="${i}" class="${i==unit?"on":""}">${i?"Unit "+u:u}</button>`).join("")}</div>`;
+function bindUnits(r){app.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{unit=+b.dataset.u;r()})}
+
+function today(){
+ const best=store.get("best",null);
+ app.innerHTML=`<h2>დღის გეგმა: 2 საათი</h2>
+ <ul class="plan">
+ <li><b>20′</b><div><strong>ბარათები.</strong> „ბარათები“ ჩანართში გადაატრიალე ერთი იუნიტის სიტყვები. რომელიც არ იცი, ხმამაღლა თქვი სამჯერ.</div></li>
+ <li><b>40′</b><div><strong>საფეხურები.</strong> ერთი იუნიტი, ზემოდან ქვემოთ: 1–2 საფეხური მარტივია, 5–6 გამოცდის დონისაა. დაიწყე Unit 1-ით.</div></li>
+ <li><b>20′</b><div><strong>მოსმენა.</strong> წიგნის აუდიო (Audio B2: Track_1…Track_5) ტელეფონში, ორჯერ: ჯერ ტექსტის გარეშე, მერე Audioscripts (წიგნი, გვ. 144) ტექსტით.</div></li>
+ <li><b>20′</b><div><strong>თარგმანი.</strong> „თარგმანი“ ჩანართში დაწერე ინგლისურად, მერე შეადარე ნიმუშს.</div></li>
+ <li><b>20′</b><div><strong>ლაპარაკი.</strong> ჩაიწერე ხმოვანი შეტყობინება: 1 წუთი სემინარის თემაზე. მოკლე, სწორი წინადადებები: subject + verb + object.</div></li>
+ </ul>
+ <h2 style="margin-top:22px">გზა 51 ქულამდე</h2>
+ <div class="goal"><div><b>20</b>ახლა გაქვს</div><div><b>≈34</b>დასკვნითამდე (აქტივობა, დავალებები, პრეზენტაცია)</div><div><b>≈17</b>დასკვნითზე დაგჭირდება 40-დან</div><div><b>15</b>გრამატიკა + ლექსიკა დასკვნითზე: ყველაზე ადვილად მოსაგროვებელი</div></div>
+ <div class="card" style="margin-top:14px"><strong>შენი საუკეთესო ტესტი:</strong> ${best?`${best.s} / ${best.m} ქულა (${best.d})`:"ჯერ არ გაგივლია. სცადე „ტესტი“ ჩანართში."}</div>
+ <p class="meta">ვიდეოები (წიგნის Videoscripts, გვ. 137): 1.1 A culture of equal pay · 2.1 Types of training · 3.1 Past crashes and crises · 4.1 A disruptive marketing start-up · 5.1 The cyber manager</p>`;
+}
+
+let wi=0,wf=false,wl=[];
+function words(){
+ if(!wl.length||wl.u!==unit){wl=shuf(pick(V));wl.u=unit;wi=0;wf=false}
+ const w=wl[wi];
+ app.innerHTML=`<h2>ლექსიკის ბარათები</h2>${unitBar()}
+ <div class="card flash" id="fc" role="button" tabindex="0" aria-label="ბარათის გადატრიალება">
+ ${wf?`<div class="t">${w[1]}</div><div class="d">${w[2]}</div><div class="k">${w[3]}</div>`:`<div class="t">${w[1]}</div><small>დააჭირე: მნიშვნელობა</small>`}
+ </div>
+ <div class="row"><button id="pv">← წინა</button><span class="sp meta" style="text-align:center">${wi+1} / ${wl.length} · Unit ${w[0]}</span><button id="nx" class="big">შემდეგი →</button></div>`;
+ bindUnits(words);
+ const flip=()=>{wf=!wf;words()};
+ $("#fc").onclick=flip;$("#fc").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();flip()}};
+ $("#pv").onclick=()=>{wi=(wi-1+wl.length)%wl.length;wf=false;words()};
+ $("#nx").onclick=()=>{wi=(wi+1)%wl.length;wf=false;words()};
+}
+
+function quiz(list,title,render,again){
+ let i=0,s=0;
+ const step=()=>{
+  if(i>=list.length){app.innerHTML=`<h2>${title}</h2><div class="card"><div class="score">${s} / ${list.length}</div><p>${s>=list.length*.7?"კარგია! გააგრძელე სხვა იუნიტით.":"გაიმეორე ახსნები და სცადე თავიდან."}</p><button class="big" id="ag">თავიდან</button></div>`;$("#ag").onclick=again;return}
+  const q=render(list[i]);
+  app.innerHTML=`<h2>${title}</h2>${unitBar()}<p class="meta">კითხვა ${i+1} / ${list.length} · სწორი: ${s}</p>
+  <div class="card"><div class="q">${q.q}</div><div class="opts">${q.o.map((o,k)=>`<button data-k="${k}">${o}</button>`).join("")}</div><div id="w"></div></div>`;
+  bindUnits(again);
+  const bs=app.querySelectorAll("[data-k]");
+  bs.forEach(b=>b.onclick=()=>{
+   const k=+b.dataset.k;bs.forEach(x=>x.disabled=true);
+   bs[q.c].classList.add("ok");if(k!==q.c)b.classList.add("bad");else s++;
+   $("#w").innerHTML=`${q.why?`<div class="why">${q.why}</div>`:""}<div class="row" style="margin-top:12px"><span class="sp"></span><button class="big" id="go">შემდეგი →</button></div>`;
+   $("#go").onclick=()=>{i++;step()};$("#go").focus();
+  });
+ };
+ step();
+}
+function grammar(){quiz(shuf(pick(G)).slice(0,10),"გრამატიკა",g=>({q:g[1],o:g[2],c:g[3],why:g[4]}),grammar)}
+function defMCQ(w,pool){const o=shuf([w,...shuf(pool.filter(x=>x!==w)).slice(0,3)]);return{q:`„${w[2]}“`,o:o.map(x=>x[1]),c:o.indexOf(w),why:`<strong>${w[1]}</strong> = ${w[3]}`}}
+function define(){const p=pick(V);quiz(shuf(p).slice(0,10),"რომელი ტერმინია?",w=>defMCQ(w,p.length>=4?p:V),define)}
+
+let ti=0,tl=[];
+function translate(){
+ if(!tl.length||tl.u!==unit){tl=shuf(pick(T));tl.u=unit;ti=0}
+ const t=tl[ti];
+ app.innerHTML=`<h2>თარგმნე ინგლისურად</h2>${unitBar()}
+ <div class="card"><div class="q">${t[1]}</div><label class="meta" for="ta">შენი თარგმანი</label><textarea id="ta"></textarea>
+ <div class="row" style="margin-top:10px"><button id="sh">ნიმუშის ნახვა</button><span class="sp"></span><button class="big" id="nx">შემდეგი →</button></div><div id="ans"></div></div>
+ <p class="meta">შეადარე სიტყვათა რიგი: Subject → Verb → Object → ადგილი → დრო. თარგმანი ზუსტი არ უნდა იყოს ნიმუშის, მთავარია სწორი გრამატიკა.</p>`;
+ bindUnits(translate);
+ $("#sh").onclick=()=>{$("#ans").innerHTML=`<div class="why">${t[2]}</div>`};
+ $("#nx").onclick=()=>{ti=(ti+1)%tl.length;translate()};
+}
+
+function test(){
+ const qs=[...shuf(G).slice(0,14).map(g=>({q:g[1],o:g[2],c:g[3],why:g[4]})),...shuf(V).slice(0,16).map(w=>defMCQ(w,V))];
+ let i=0,s=0;
+ const step=()=>{
+  if(i>=qs.length){const pts=s/2,best=store.get("best",null);if(!best||pts>best.s)store.set("best",{s:pts,m:15,d:new Date().toLocaleDateString("ka-GE")});
+   app.innerHTML=`<h2>შედეგი</h2><div class="card"><div class="score">${pts} / 15</div><p>დასკვნითზე გრამატიკა (7) + ლექსიკა (8) = 15 ქულა. მიზანი: მინიმუმ 9.</p><div class="bar"><i style="width:${pts/15*100}%"></i></div><button class="big" id="ag">ახალი ტესტი</button></div>`;$("#ag").onclick=test;return}
+  const q=qs[i];
+  app.innerHTML=`<h2>მინი-გამოცდა</h2><p class="meta">14 გრამატიკა + 16 ლექსიკა, თითო 0.5 ქულა, როგორც დასკვნითზე. კითხვა ${i+1} / 30</p><div class="bar"><i style="width:${i/30*100}%"></i></div>
+  <div class="card"><div class="q">${q.q}</div><div class="opts">${q.o.map((o,k)=>`<button data-k="${k}">${o}</button>`).join("")}</div><div id="w"></div></div>`;
+  const bs=app.querySelectorAll("[data-k]");
+  bs.forEach(b=>b.onclick=()=>{const k=+b.dataset.k;bs.forEach(x=>x.disabled=true);bs[q.c].classList.add("ok");if(k!==q.c)b.classList.add("bad");else s++;
+   $("#w").innerHTML=`<div class="row" style="margin-top:12px"><span class="sp"></span><button class="big" id="go">შემდეგი →</button></div>`;$("#go").onclick=()=>{i++;step()};$("#go").focus()});
+ };
+ step();
+}
+
+
+let cur=0;
+const pk=()=>"lv_"+unit;
+const done=()=>store.get(pk(),0);
+function steps(){
+ const d=done();
+ app.innerHTML=`<h2>საფეხურები: მარტივიდან გამოცდამდე</h2>${unitBar()}
+ <p class="meta">აირჩიე იუნიტი და იარე ზემოდან ქვემოთ. შემდეგი საფეხური გაიხსნება, როცა 70%-ს აიღებ.</p>
+ <ul class="plan">${LV.map((l,i)=>`<li><b>${i+1}</b><div><strong>${l.n}</strong> ${i<d?"✓":""}<div class="meta">${l.d}</div>
+ <button style="margin-top:8px" data-l="${i}" class="${i==d?"big":""}" ${i>d?"disabled":""}>${i>d?"დაკეტილია":i<d?"გაიმეორე":"დაწყება"}</button></div></li>`).join("")}</ul>
+ ${d>LV.length-1?`<div class="card" style="margin-top:14px"><strong>ეს იუნიტი გავლილია!</strong> გადადი შემდეგ იუნიტზე ან სცადე „მინი-გამოცდა“.</div>`:""}`;
+ bindUnits(steps);
+ app.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{cur=+b.dataset.l;LV[cur].r()});
+}
+function finish(s,m,review){
+ const ok=s/m>=PASS;
+ if(ok&&done()<=cur)store.set(pk(),cur+1);
+ app.innerHTML=`<h2>${LV[cur].n}</h2><div class="card"><div class="score">${s} / ${m}</div>
+ <p>${ok?(cur+1<LV.length?"შესანიშნავია! შემდეგი საფეხური გაიხსნა.":"ბრავო, გამოცდის დონე გადალახე!"):"70% ჯერ ვერ აიღე. გაიმეორე ეს საფეხური, უკვე უკეთ გამოგივა."}</p>
+ <div class="row"><button id="rp">გამეორება</button><span class="sp"></span><button class="big" id="bk">საფეხურებზე</button></div></div>${review||""}`;
+ $("#rp").onclick=()=>LV[cur].r();$("#bk").onclick=steps;
+}
+function run(list,title,head,explain){
+ let i=0,s=0,miss=[];
+ const step=()=>{
+  if(i>=list.length){finish(s,list.length,explain?"":(miss.length?`<h2>შეცდომები</h2>${miss.map(q=>`<div class="card"><div>${q.q}</div><div class="why">${q.o[q.c]}${q.why?"<br>"+q.why:""}</div></div>`).join("")}`:""));return}
+  const q=list[i];
+  app.innerHTML=`<h2>${title}</h2>${i==0&&head?`<div class="card">${head}</div>`:""}<p class="meta">კითხვა ${i+1} / ${list.length} · ${unit?"Unit "+unit:"ყველა იუნიტი"}</p><div class="bar"><i style="width:${i/list.length*100}%"></i></div>
+  <div class="card"><div class="q">${q.q}</div><div class="opts">${q.o.map((o,k)=>`<button data-k="${k}">${o}</button>`).join("")}</div><div id="w"></div></div>`;
+  const bs=app.querySelectorAll("[data-k]");
+  bs.forEach(b=>b.onclick=()=>{const k=+b.dataset.k;bs.forEach(x=>x.disabled=true);
+   if(explain){bs[q.c].classList.add("ok");if(k!==q.c)b.classList.add("bad")}else b.classList.add("ok");
+   if(k===q.c)s++;else miss.push(q);
+   $("#w").innerHTML=`${explain&&q.why?`<div class="why">${q.why}</div>`:""}<div class="row" style="margin-top:12px"><span class="sp"></span><button class="big" id="go">შემდეგი →</button></div>`;
+   $("#go").onclick=()=>{i++;step()};$("#go").focus()});
+ };
+ step();
+}
+function vqItem(w,p,mode){
+ const o=shuf([w,...shuf(p.filter(x=>x!==w)).slice(0,3)]);
+ if(mode==1)return{q:w[1],o:o.map(x=>x[3]),c:o.indexOf(w),why:`${w[1]}: ${w[2]}`};
+ if(mode==2)return{q:w[3],o:o.map(x=>x[1]),c:o.indexOf(w),why:`${w[1]}: ${w[2]}`};
+ return defMCQ(w,p);
+}
+function vq(mode){const p=pick(V);run(shuf(p).slice(0,10).map(w=>vqItem(w,p,mode)),LV[cur].n,"",true)}
+function gq(){const p=pick(G);const head=unit?RULE[unit]:Object.keys(RULE).map(k=>`<div style="margin-bottom:8px"><strong>Unit ${k}.</strong> ${RULE[k]}</div>`).join("");run(shuf(p).slice(0,8).map(g=>({q:g[1],o:shuf(g[2]).map(x=>x),c:0,why:g[4],raw:g})).map(q=>{q.c=q.o.indexOf(q.raw[2][q.raw[3]]);return q}),LV[cur].n,head,true)}
+const gapItem=g=>{const o=shuf(g.slice(2));return{q:g[1],o,c:o.indexOf(g[2]),why:""}};
+function xq(){run(shuf(pick(GAP)).slice(0,8).map(gapItem),LV[cur].n,"",true)}
+function exam(){
+ const v=pick(V),gs=shuf(pick(G)).slice(0,5).map(g=>{const o=shuf(g[2]);return{q:g[1],o,c:o.indexOf(g[2][g[3]]),why:g[4]}});
+ const list=shuf([...gs,...shuf(pick(GAP)).slice(0,5).map(gapItem),...shuf(v).slice(0,5).map(w=>defMCQ(w,v))]);
+ run(list,LV[cur].n,"",false);
+}
+const R={today,steps,words,grammar,define,translate,test};
+function route(){const h=location.hash.slice(1);const r=R[h]?h:"today";document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+r));R[r]();window.scrollTo(0,0)}
+addEventListener("hashchange",route);route();
+}
+</script>
+<script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{})</script><a href="./" style="position:fixed;left:10px;bottom:10px;z-index:9999;background:#0a2540;color:#fff;padding:8px 14px;border-radius:20px;font:600 14px system-ui;text-decoration:none;box-shadow:0 2px 8px #0005">⌂ მთავარი</a></body>
+</html>
