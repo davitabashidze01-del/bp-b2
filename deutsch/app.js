@@ -82,6 +82,7 @@ const dueList = () => ALL.filter(w => S.w[w.de] && S.w[w.de].b >= 1 && S.w[w.de]
 
 /* ---------- day plan ---------- */
 const unlocked = i => S.all || i === 0 || (S.les[i - 1] || 0) >= 1;
+const doneDays = () => Object.values(S.les).filter(c => c >= 1).length;
 const curDay = () => { for (let i = 0; i < LES.length; i++) if (!(S.les[i] >= 1)) return i; return LES.length - 1; };
 const lessonPool = i => { const l = LES[i]; if (!l.test) return {cats: l.c, gs: l.g}; const a = i < 15 ? 0 : 15; const cats = new Set(), gs = new Set(); for (let k = a; k < i; k++) { (LES[k].c || []).forEach(x => cats.add(x)); (LES[k].g || []).forEach(x => gs.add(x)); } return {cats: [...cats], gs: [...gs]}; };
 function dayPlan(d) {
@@ -116,7 +117,7 @@ function route() {
 }
 function drawTop() {
   const m = Math.round(studySec(today()) / 60);
-  $('#topstats').innerHTML = `<span><b>${m}</b>/${S.mins} წთ</span><span><b>${streak()}</b> დღე</span>`;
+  $('#topstats').innerHTML = `<span><b>${m}</b>/${S.mins} წთ</span><span>გავლილი: <b>${doneDays()}</b> დღე</span>`;
 }
 
 /* today + path */
@@ -124,7 +125,7 @@ function drawToday() {
   const d = curDay(), plan = dayPlan(d), dt = S.t[today()] || {};
   const doneN = plan.filter(b => b.done).length;
   const studied = Math.round(studySec(today()) / 60);
-  const units = [[0, 'A1', 'საფუძველი · დღე 1–15'], [15, 'A2', 'ყოველდღიური ცხოვრება · დღე 16–30']];
+  const units = [[0, 'A1', 'საფუძველი'], [15, 'A2', 'ყოველდღიური ცხოვრება']];
   let path = '';
   LES.forEach((l, i) => {
     const u = units.find(x => x[0] === i);
@@ -136,7 +137,7 @@ function drawToday() {
   });
   path += '</div>';
   $('#v-today').innerHTML = `
-  <p class="kick">დღე ${d + 1} / 30 · ${d < 15 ? 'A1' : 'A2'}</p>
+  <p class="kick">გავლილი დღეები: ${doneDays()} · ${d < 15 ? 'A1' : 'A2'}</p>
   <h1>${esc(LES[d].t)}</h1>
   <div class="day">
     <div class="dayhead"><div><b>დღევანდელი გეგმა</b><div class="mut sm">${doneN} / 5 ბლოკი · ${studied} / ${S.mins} წუთი</div></div>
@@ -145,7 +146,7 @@ function drawToday() {
     <div class="blocks">${plan.map((b, k) => `<button class="blk ${b.done ? 'done' : ''}" data-a="blk" data-d="${d}" data-k="${k}"><span class="ck"></span><span><b>${b.t}</b><small>${esc(b.sub)}</small></span><span class="mins"><em>${Math.round((dt[b.s] || 0) / 60)}</em> / ${Math.round(b.m)} წთ</span></button>`).join('')}</div>
   </div>
   ${dueList().length ? `<div class="card row"><span style="flex:3">გასამეორებელი სიტყვები: <b>${dueList().length}</b><br><span class="mut sm">მეხსიერების მრუდის მიხედვით დღეს უნდა გაიმეორო</span></span><button class="pri" data-a="review">გამეორება</button></div>` : ''}
-  <h2>30-დღიანი გზა</h2>
+  <h2>გზა</h2>
   <p class="mut sm">ყოველ დღეს 3 დონე აქვს. შემდეგი დღე პირველი დონის გავლის შემდეგ იხსნება.</p>
   ${path}`;
 }
@@ -297,7 +298,7 @@ function drawStats() {
   <div class="kpis">
     <div class="kpi"><b>${kn}</b><span>ნასწავლი სიტყვა (${ALL.length}-დან)</span></div>
     <div class="kpi"><b>${so}</b><span>მყარად ათვისებული (3+ გამეორება სხვადასხვა დღეს)</span></div>
-    <div class="kpi"><b>${Object.values(S.les).filter(c => c >= 1).length}/30</b><span>გავლილი დღე</span></div>
+    <div class="kpi"><b>${doneDays()}</b><span>გავლილი დღე</span></div>
     <div class="kpi"><b>${a7.n ? Math.round(a7.c / a7.n * 100) + '%' : '—'}</b><span>სიზუსტე ბოლო 7 დღეში</span></div>
   </div>
   <h2>სწავლის დრო, ბოლო 14 დღე</h2>
