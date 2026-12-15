@@ -20,4 +20,4 @@
 3. commit და push `main`-ზე. GitHub Pages 1–2 წუთში განახლდება.
 
 ## კითხვა (`reader/`)
-წიგნების ხმამაღლა კითხვის აპი, ინტერნეტისა და რეგისტრაციის გარეშე. დეტალები: `reader/README.md`.
+წიგნების ხმამაღლა კითხვის აპი, ინტერნეტისა და რეგისტრაციის გარეშე: https://davitabashidze01-del.github.io/bp-b2/reader/ · დეტალები: `reader/README.md`.
