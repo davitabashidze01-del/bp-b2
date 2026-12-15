@@ -18,3 +18,6 @@
 1. შეცვალე `src/*.json` ან `app.js`
 2. `python3 src/merge.py`
 3. commit და push `main`-ზე. GitHub Pages 1–2 წუთში განახლდება.
+
+## კითხვა (`reader/`)
+წიგნების ხმამაღლა კითხვის აპი, ინტერნეტისა და რეგისტრაციის გარეშე. დეტალები: `reader/README.md`.

@@ -1,0 +1,667 @@
+import { importFile, segLang } from './import.js?v=1';
+
+const $app = document.getElementById('app');
+const audio = document.getElementById('audio');
+const LANGS = { ka: 'ქართული', en: 'English', de: 'Deutsch' };
+const VOICE_MB = { ka: 63, en: 63, de: 63 };
+const CHARS_PER_SEC = 13;
+const CLARITY = {
+  natural: { label: 'ბუნებრივი', length: 1, noise: 0.667, noiseW: 0.8, pause: 0.15 },
+  clear: { label: 'მკაფიო', length: 1.1, noise: 0.5, noiseW: 0.6, pause: 0.3 },
+  very: { label: 'ძალიან მკაფიო', length: 1.25, noise: 0.4, noiseW: 0.5, pause: 0.45 }
+};
+const SAMPLE = {
+  ka: 'გამარჯობა! ასე წაგიკითხავთ წიგნს, სიტყვა სიტყვით.',
+  en: 'Hello! This is how I will read your book, word by word.',
+  de: 'Hallo! So lese ich dir dein Buch vor, Wort für Wort.'
+};
+let clarity = localStorage.getItem('clarity') || 'clear';
+let fixes = JSON.parse(localStorage.getItem('fixes') || '[]');
+const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function prepareText(s) {
+  let t = s
+    .replace(/\[\d{1,3}\]/g, '')
+    .replace(/https?:\/\/\S+/g, '')
+    .replace(/[\u00B9\u00B2\u00B3\u2070-\u2079]+/g, '')
+    .replace(/\s+/g, ' ');
+  for (const f of fixes) {
+    if (!f.from) continue;
+    t = t.replace(new RegExp('(^|[^\\p{L}])(' + escRe(f.from) + ')(?=$|[^\\p{L}])', 'giu'), (m, a) => a + f.to);
+  }
+  return t.trim() || s;
+}
+const AHEAD = 6;
+
+/* ---------------- storage ---------------- */
+const dbp = new Promise((ok, fail) => {
+  const r = indexedDB.open('reader', 1);
+  r.onupgradeneeded = () => {
+    r.result.createObjectStore('content', { keyPath: 'id' });
+    r.result.createObjectStore('meta', { keyPath: 'id' });
+  };
+  r.onsuccess = () => ok(r.result);
+  r.onerror = () => fail(r.error);
+});
+async function tx(store, mode, fn) {
+  const db = await dbp;
+  return new Promise((ok, fail) => {
+    const t = db.transaction(store, mode);
+    const req = fn(t.objectStore(store));
+    t.oncomplete = () => ok(req && req.result);
+    t.onerror = () => fail(t.error);
+  });
+}
+const dbGet = (s, k) => tx(s, 'readonly', (o) => o.get(k));
+const dbAll = (s) => tx(s, 'readonly', (o) => o.getAll());
+const dbPut = (s, v) => tx(s, 'readwrite', (o) => o.put(v));
+const dbDel = (s, k) => tx(s, 'readwrite', (o) => o.delete(k));
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+/* ---------------- speech worker ---------------- */
+const worker = new Worker('tts-worker.js?v=1');
+const jobs = new Map();
+let jobId = 0;
+const voiceState = { ka: null, en: null, de: null }; // true = downloaded
+const download = {}; // lang -> {loaded,total}
+worker.onmessage = (e) => {
+  const m = e.data;
+  if (m.type === 'audio') { jobs.get(m.id)?.ok(m.wav); jobs.delete(m.id); }
+  else if (m.type === 'error' && m.id != null) { jobs.get(m.id)?.fail(new Error(m.message)); jobs.delete(m.id); }
+  else if (m.type === 'error') { delete download[m.lang]; toast('ხმის ჩამოტვირთვა ვერ მოხერხდა. საჭიროა ინტერნეტი (ერთხელ).'); refreshVoiceUI(); }
+  else if (m.type === 'progress') { download[m.lang] = m; voiceState[m.lang] = false; refreshVoiceUI(); }
+  else if (m.type === 'ready' || m.type === 'prepared') { delete download[m.lang]; voiceState[m.lang] = true; refreshVoiceUI(); }
+  else if (m.type === 'status') { Object.assign(voiceState, m.voices); refreshVoiceUI(); }
+  else if (m.type === 'removed') { voiceState[m.lang] = false; refreshVoiceUI(); }
+};
+worker.postMessage({ type: 'status' });
+function synth(text, lang) {
+  return new Promise((ok, fail) => {
+    const id = ++jobId;
+    jobs.set(id, { ok, fail });
+    worker.postMessage({ type: 'speak', id, text: prepareText(text), lang, opts: CLARITY[clarity] });
+  });
+}
+
+/* ---------------- helpers ---------------- */
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const icon = {
+  back: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+  gear: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>',
+  upload: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>',
+  play: '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>',
+  prev: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg>',
+  next: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4h-4"/></svg>',
+  mark: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg>',
+  markOn: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>'
+};
+function fmtTime(sec) {
+  sec = Math.max(0, Math.round(sec));
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60);
+  return h ? `${h} სთ ${m} წთ` : `${Math.max(1, m)} წთ`;
+}
+let toastTimer;
+function toast(msg) {
+  let t = document.getElementById('toast');
+  if (!t) { t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('on'), 4000);
+}
+
+/* ---------------- state ---------------- */
+let metas = [];
+let book = null;        // open book content
+let meta = null;        // its meta (pos, marks, mistakes)
+let tab = 'read';
+let importing = null;
+let quiz = null;
+let searchQ = '';
+
+async function loadMetas() {
+  metas = (await dbAll('meta')).sort((a, b) => (b.opened || b.addedAt) - (a.opened || a.addedAt));
+}
+let saveTimer;
+let saveTarget = null;
+function saveMeta() {
+  saveTarget = meta;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(flushMeta, 400);
+}
+function flushMeta() {
+  clearTimeout(saveTimer);
+  if (saveTarget) { const m = saveTarget; saveTarget = null; return dbPut('meta', m); }
+}
+
+/* ---------------- player ---------------- */
+const P = { idx: 0, playing: false, waiting: false, rate: +(localStorage.getItem('rate') || 1), cache: new Map(), inflight: null, failed: new Set() };
+
+function langOf(i) { return segLang(book.segs[i], book.lang); }
+function prune() {
+  for (const [k, u] of P.cache) if (k < P.idx - 2 || k > P.idx + AHEAD + 4) { URL.revokeObjectURL(u); P.cache.delete(k); }
+}
+function clearCache() { for (const u of P.cache.values()) URL.revokeObjectURL(u); P.cache.clear(); P.failed.clear(); }
+function fill() {
+  if (!book || P.inflight != null) return;
+  const end = Math.min(book.segs.length, P.idx + AHEAD);
+  for (let i = P.idx; i < end; i++) {
+    if (!P.cache.has(i) && !P.failed.has(i)) { request(i); return; }
+  }
+}
+function request(i) {
+  P.inflight = i;
+  const id = book.id;
+  synth(book.segs[i], langOf(i))
+    .then((wav) => {
+      if (!book || book.id !== id) return;
+      P.cache.set(i, URL.createObjectURL(new Blob([wav], { type: 'audio/wav' })));
+      prune();
+      if (P.waiting && P.idx === i) startAudio();
+    })
+    .catch(() => {
+      if (!book || book.id !== id) return;
+      P.failed.add(i);
+      if (P.waiting && P.idx === i) {
+        P.waiting = false;
+        P.playing = false;
+        updatePlayer();
+        if (!navigator.onLine && !voiceState[langOf(i)]) toast('ხმის ჩამოსატვირთად ერთხელ ინტერნეტი სჭირდება.');
+        else toast('ამ ადგილის წაკითხვა ვერ მოხერხდა.');
+      }
+    })
+    .finally(() => { P.inflight = null; fill(); });
+}
+function startAudio() {
+  P.waiting = false;
+  audio.src = P.cache.get(P.idx);
+  audio.playbackRate = P.rate;
+  audio.preservesPitch = true;
+  audio.play().catch(() => {});
+  updatePlayer();
+}
+function playAt(i) {
+  if (!book) return;
+  i = Math.max(0, Math.min(book.segs.length - 1, i));
+  P.idx = i;
+  P.playing = true;
+  P.failed.delete(i);
+  meta.pos = i;
+  saveMeta();
+  highlight(true);
+  if (P.cache.has(i)) startAudio();
+  else { P.waiting = true; audio.pause(); updatePlayer(); }
+  fill();
+  updateMedia();
+}
+function moveTo(i) {
+  if (P.playing) return playAt(i);
+  P.idx = Math.max(0, Math.min(book.segs.length - 1, i));
+  meta.pos = P.idx;
+  saveMeta();
+  highlight(true);
+  updatePlayer();
+}
+function pause() { P.playing = false; P.waiting = false; audio.pause(); updatePlayer(); updateMedia(); }
+function toggle() { if (P.playing) pause(); else playAt(P.idx); }
+audio.addEventListener('ended', () => {
+  if (!P.playing || !book) return;
+  if (P.idx + 1 < book.segs.length) playAt(P.idx + 1);
+  else { P.playing = false; updatePlayer(); }
+});
+audio.addEventListener('pause', () => {
+  // headphones removed or system pause
+  if (P.playing && !P.waiting && !audio.ended && audio.currentTime < audio.duration - 0.05) { P.playing = false; updatePlayer(); updateMedia(); }
+});
+function setRate() {
+  const rates = [0.75, 1, 1.25, 1.5, 1.75, 2];
+  P.rate = rates[(rates.indexOf(P.rate) + 1) % rates.length] || 1;
+  localStorage.setItem('rate', P.rate);
+  audio.playbackRate = P.rate;
+  updatePlayer();
+}
+function chapterAt(i) {
+  let cur = null;
+  for (const t of book.toc) { if (t.seg <= i) cur = t; else break; }
+  return cur;
+}
+function updateMedia() {
+  if (!('mediaSession' in navigator) || !book) return;
+  const ch = chapterAt(P.idx);
+  navigator.mediaSession.metadata = new MediaMetadata({
+    title: book.title,
+    artist: ch ? ch.title : '',
+    artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }]
+  });
+  navigator.mediaSession.playbackState = P.playing ? 'playing' : 'paused';
+}
+if ('mediaSession' in navigator) {
+  const set = (a, f) => { try { navigator.mediaSession.setActionHandler(a, f); } catch (e) { /* unsupported */ } };
+  set('play', () => playAt(P.idx));
+  set('pause', pause);
+  set('previoustrack', () => playAt(P.idx - 1));
+  set('nexttrack', () => playAt(P.idx + 1));
+  set('seekbackward', () => playAt(P.idx - 1));
+  set('seekforward', () => playAt(P.idx + 1));
+}
+
+/* ---------------- views ---------------- */
+function route() {
+  const h = location.hash.replace(/^#\/?/, '').split('/');
+  return { name: h[0] || 'library', id: h[1], tab: h[2] };
+}
+async function render() {
+  const r = route();
+  if (r.name === 'book' && r.id) {
+    if (!book || book.id !== r.id) await openBook(r.id);
+    if (!book) { location.hash = '#/'; return; }
+    tab = r.tab || 'read';
+    renderBook();
+  } else {
+    if (book) { closeBook(); await new Promise((r) => setTimeout(r, 0)); await loadMetas(); }
+    if (r.name === 'settings') renderSettings();
+    else renderLibrary();
+  }
+}
+window.addEventListener('hashchange', render);
+
+/* library */
+function renderLibrary() {
+  const last = metas.find((m) => m.opened);
+  $app.innerHTML = `
+  <main class="page" id="drop">
+    <header class="bar">
+      <h1 class="sr">ბიბლიოთეკა</h1>
+      <label class="upload">${icon.upload}<span>ფაილის ატვირთვა<small>PDF · EPUB · Word · PowerPoint · TXT</small></span>
+        <input type="file" id="file" accept=".pdf,.epub,.docx,.pptx,.txt,.md" hidden></label>
+      <a class="icon-btn" href="#/settings" aria-label="პარამეტრები">${icon.gear}</a>
+    </header>
+    ${importing ? `<div class="card importing" role="status"><div class="spinner"></div><span>${esc(importing.name)}<small>${esc(importing.step || 'იხსნება…')}</small></span></div>` : ''}
+    ${last ? `<h2 class="label">გაგრძელება</h2>
+    <a class="card cont" href="#/book/${last.id}">
+      <span class="tag">${esc(last.type)}</span>
+      <span class="grow"><b>${esc(last.title)}</b><small>${pct(last)}% · დარჩა ${fmtTime(remaining(last) / P.rate)}</small>
+      <span class="bar-line"><i style="width:${pct(last)}%"></i></span></span>
+      <span class="round">${icon.play}</span>
+    </a>` : ''}
+    <h2 class="label">ისტორია</h2>
+    ${metas.length ? `<ul class="list">${metas.map((m) => `
+      <li><a href="#/book/${m.id}"><span class="tag">${esc(m.type)}</span>
+        <span class="grow"><b>${esc(m.title)}</b><small>${LANGS[m.lang] || ''} · ${pct(m)}%</small></span></a>
+        <button class="icon-btn" data-del="${m.id}" aria-label="წაშლა: ${esc(m.title)}">${icon.trash}</button></li>`).join('')}</ul>`
+    : `<p class="empty">ატვირთეთ წიგნი ან დოკუმენტი.</p>`}
+  </main>`;
+  const input = document.getElementById('file');
+  input.onchange = () => input.files[0] && addFile(input.files[0]);
+  const drop = document.getElementById('drop');
+  drop.ondragover = (e) => { e.preventDefault(); drop.classList.add('drag'); };
+  drop.ondragleave = () => drop.classList.remove('drag');
+  drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove('drag'); const f = e.dataTransfer.files[0]; if (f) addFile(f); };
+  $app.querySelectorAll('[data-del]').forEach((b) => b.onclick = async () => {
+    const m = metas.find((x) => x.id === b.dataset.del);
+    if (!m || !confirm(`წაიშალოს „${m.title}“?`)) return;
+    await dbDel('content', m.id); await dbDel('meta', m.id);
+    await loadMetas(); renderLibrary();
+  });
+}
+const pct = (m) => (m.segCount ? Math.round((100 * (m.pos || 0)) / Math.max(1, m.segCount - 1)) : 0);
+const remaining = (m) => (m.chars * (1 - pct(m) / 100)) / CHARS_PER_SEC;
+
+async function addFile(file) {
+  importing = { name: file.name, step: '' };
+  renderLibrary();
+  try {
+    const b = await importFile(file, (step) => { importing.step = step; const s = document.querySelector('.importing small'); if (s) s.textContent = step; });
+    const m = { id: b.id, title: b.title, type: b.type, lang: b.lang, chars: b.chars, segCount: b.segs.length, addedAt: b.addedAt, pos: 0, marks: [], mistakes: [], opened: Date.now() };
+    delete b.pos; delete b.marks; delete b.mistakes;
+    await dbPut('content', b);
+    await dbPut('meta', m);
+    importing = null;
+    await loadMetas();
+    location.hash = `#/book/${b.id}`;
+  } catch (err) {
+    importing = null;
+    const msg = { scan: 'ეს PDF სურათებისგანაა (სკანი). სურათიდან კითხვა შემდეგ ვერსიაში დაემატება.', type: 'ეს ფორმატი ჯერ არ იხსნება.', empty: 'ფაილში ტექსტი ვერ მოიძებნა.' }[err.message] || 'ფაილის გახსნა ვერ მოხერხდა.';
+    toast(msg);
+    renderLibrary();
+  }
+}
+
+/* book */
+async function openBook(id) {
+  const [c, m] = await Promise.all([dbGet('content', id), dbGet('meta', id)]);
+  if (!c || !m) { book = null; return; }
+  clearCache();
+  book = c; meta = m;
+  meta.opened = Date.now();
+  saveMeta();
+  P.idx = Math.min(meta.pos || 0, book.segs.length - 1);
+  P.playing = false; P.waiting = false;
+  quiz = null; searchQ = '';
+  const need = new Set([book.lang]);
+  if (book.lang !== 'ka' && book.segs.some((s, i) => i < 400 && segLang(s, book.lang) === 'ka')) need.add('ka');
+  for (const l of need) if (voiceState[l] === false || voiceState[l] == null) worker.postMessage({ type: 'prepare', lang: l });
+  await loadMetas();
+}
+function closeBook() {
+  pause();
+  flushMeta();
+  clearCache();
+  audio.removeAttribute('src');
+  book = null; meta = null;
+}
+
+const TABS = [['read', 'კითხვა'], ['toc', 'შინაარსი'], ['quiz', 'ტესტი'], ['marks', 'სანიშნეები'], ['find', 'ძებნა']];
+function renderBook() {
+  $app.innerHTML = `
+  <main class="book">
+    <header class="bar">
+      <a class="icon-btn" href="#/" aria-label="უკან ბიბლიოთეკაში">${icon.back}</a>
+      <div class="grow"><h1>${esc(book.title)}</h1><small id="sub"></small></div>
+      <button class="icon-btn" id="markBtn" aria-label="სანიშნე">${icon.mark}</button>
+    </header>
+    <nav class="tabs" role="tablist">${TABS.map(([k, l]) => `<a role="tab" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}" href="#/book/${book.id}/${k}">${l}</a>`).join('')}</nav>
+    <div id="voiceNote"></div>
+    <section class="pane" id="pane"></section>
+    <footer class="player">
+      <div class="seek" id="seek" role="slider" aria-label="პროგრესი" aria-valuemin="0" aria-valuemax="100" tabindex="0"><i id="seekFill"></i></div>
+      <div class="times"><span id="tNow"></span><span id="tLeft"></span></div>
+      <div class="ctrls">
+        <button class="pill" id="rate" aria-label="სიჩქარე"></button>
+        <button class="icon-btn big" id="prev" aria-label="წინა წინადადება">${icon.prev}</button>
+        <button class="play" id="play" aria-label="დაკვრა ან პაუზა"></button>
+        <button class="icon-btn big" id="next" aria-label="შემდეგი წინადადება">${icon.next}</button>
+        <button class="pill" id="again" aria-label="გაიმეორე წინადადება">გაიმეორე</button>
+      </div>
+    </footer>
+  </main>`;
+  document.getElementById('play').onclick = toggle;
+  document.getElementById('prev').onclick = () => (P.playing ? playAt(P.idx - 1) : moveTo(P.idx - 1));
+  document.getElementById('next').onclick = () => (P.playing ? playAt(P.idx + 1) : moveTo(P.idx + 1));
+  document.getElementById('again').onclick = () => playAt(P.idx);
+  document.getElementById('rate').onclick = setRate;
+  document.getElementById('markBtn').onclick = toggleMark;
+  const seek = document.getElementById('seek');
+  const seekTo = (x) => { const r = seek.getBoundingClientRect(); moveTo(Math.round(((x - r.left) / r.width) * (book.segs.length - 1))); };
+  seek.onclick = (e) => seekTo(e.clientX);
+  seek.onkeydown = (e) => { if (e.key === 'ArrowRight') moveTo(P.idx + 10); if (e.key === 'ArrowLeft') moveTo(P.idx - 10); };
+  renderPane();
+  updatePlayer();
+  refreshVoiceUI();
+}
+
+function renderPane() {
+  const pane = document.getElementById('pane');
+  if (!pane) return;
+  pane.className = 'pane ' + tab;
+  if (tab === 'read') {
+    const marks = new Set(meta.marks);
+    pane.innerHTML = `<article class="text" lang="${book.lang}">${book.paras.map((p) => {
+      const inner = p.s.map((i) => `<span class="s${marks.has(i) ? ' mk' : ''}" data-i="${i}">${esc(book.segs[i])}</span>`).join(' ');
+      return p.h ? `<h${p.h + 1}>${inner}</h${p.h + 1}>` : `<p>${inner}</p>`;
+    }).join('')}</article>`;
+    pane.onclick = (e) => { const s = e.target.closest('.s'); if (s) playAt(+s.dataset.i); };
+    pane.onscroll = () => { pane.userScroll = Date.now(); };
+    pane.userScroll = 0;
+    highlight(true, true);
+  } else if (tab === 'toc') {
+    const cur = chapterAt(P.idx);
+    pane.innerHTML = book.toc.length
+      ? `<ol class="toc">${book.toc.map((t, k) => `<li class="lv${t.level || 1}${cur === t ? ' on' : ''}"><button data-go="${t.seg}"><span>${esc(t.title)}</span><small>${Math.round((100 * t.seg) / Math.max(1, book.segs.length - 1))}%</small></button></li>`).join('')}</ol>`
+      : `<p class="empty">ამ ფაილს სარჩევი არ აქვს.</p>`;
+    pane.onclick = (e) => { const b = e.target.closest('[data-go]'); if (b) { moveTo(+b.dataset.go); location.hash = `#/book/${book.id}/read`; } };
+  } else if (tab === 'marks') {
+    const list = [...meta.marks].sort((a, b) => a - b);
+    pane.innerHTML = list.length
+      ? `<ul class="list marks">${list.map((i) => `<li><button class="grow" data-go="${i}"><small>${Math.round((100 * i) / Math.max(1, book.segs.length - 1))}%</small>${esc(book.segs[i].slice(0, 160))}</button><button class="icon-btn" data-unmark="${i}" aria-label="სანიშნის წაშლა">${icon.trash}</button></li>`).join('')}</ul>`
+      : `<p class="empty">სანიშნეები ჯერ არ არის. დააჭირეთ ${icon.mark} ღილაკს ზემოთ.</p>`;
+    pane.onclick = (e) => {
+      const g = e.target.closest('[data-go]');
+      const u = e.target.closest('[data-unmark]');
+      if (u) { meta.marks = meta.marks.filter((x) => x !== +u.dataset.unmark); saveMeta(); renderPane(); updateMarkBtn(); }
+      else if (g) { moveTo(+g.dataset.go); location.hash = `#/book/${book.id}/read`; }
+    };
+  } else if (tab === 'find') {
+    pane.innerHTML = `<label class="search"><input type="search" id="q" placeholder="ძებნა წიგნში" value="${esc(searchQ)}" aria-label="ძებნა წიგნში"></label><ul class="list results" id="res"></ul>`;
+    const q = document.getElementById('q');
+    const run = () => {
+      searchQ = q.value.trim();
+      const res = document.getElementById('res');
+      if (searchQ.length < 2) { res.innerHTML = ''; return; }
+      const needle = searchQ.toLowerCase();
+      const hits = [];
+      for (let i = 0; i < book.segs.length && hits.length < 100; i++) if (book.segs[i].toLowerCase().includes(needle)) hits.push(i);
+      const mark = (s) => esc(s).replace(new RegExp(searchQ.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[&<>"']/g, (c) => esc(c)), 'gi'), (x) => `<mark>${x}</mark>`);
+      res.innerHTML = hits.length ? hits.map((i) => `<li><button class="grow" data-go="${i}"><small>${Math.round((100 * i) / Math.max(1, book.segs.length - 1))}%</small>${mark(book.segs[i].slice(0, 220))}</button></li>`).join('') : '<li class="empty">ვერაფერი მოიძებნა.</li>';
+    };
+    q.oninput = run;
+    run();
+    pane.onclick = (e) => { const g = e.target.closest('[data-go]'); if (g) { moveTo(+g.dataset.go); location.hash = `#/book/${book.id}/read`; } };
+    q.focus();
+  } else if (tab === 'quiz') {
+    renderQuiz(pane);
+  }
+}
+
+function highlight(scroll, instant) {
+  const pane = document.getElementById('pane');
+  if (pane && tab === 'read') {
+    pane.querySelector('.s.cur')?.classList.remove('cur');
+    const el = pane.querySelector(`.s[data-i="${P.idx}"]`);
+    if (el) {
+      el.classList.add('cur');
+      if (scroll && Date.now() - (pane.userScroll || 0) > 3500) {
+        const top = el.offsetTop - pane.clientHeight / 3;
+        pane.scrollTo({ top, behavior: instant ? 'auto' : 'smooth' });
+        setTimeout(() => { pane.userScroll = 0; }, 50);
+      }
+    }
+  }
+  updatePlayer();
+}
+function updatePlayer() {
+  if (!book) return;
+  const play = document.getElementById('play');
+  if (!play) return;
+  play.innerHTML = P.waiting ? '<span class="spinner light"></span>' : P.playing ? icon.pause : icon.play;
+  document.getElementById('rate').textContent = P.rate + '×';
+  const frac = P.idx / Math.max(1, book.segs.length - 1);
+  document.getElementById('seekFill').style.width = (frac * 100).toFixed(2) + '%';
+  document.getElementById('seek').setAttribute('aria-valuenow', Math.round(frac * 100));
+  const left = (book.chars * (1 - frac)) / CHARS_PER_SEC / P.rate;
+  document.getElementById('tNow').textContent = Math.round(frac * 100) + '%';
+  document.getElementById('tLeft').textContent = 'დარჩა ' + fmtTime(left);
+  const ch = chapterAt(P.idx);
+  document.getElementById('sub').textContent = ch ? ch.title : `${book.type} · ${LANGS[book.lang] || ''}`;
+  updateMarkBtn();
+}
+function updateMarkBtn() {
+  const b = document.getElementById('markBtn');
+  if (!b) return;
+  const on = meta.marks.includes(P.idx);
+  b.innerHTML = on ? icon.markOn : icon.mark;
+  b.setAttribute('aria-pressed', on);
+}
+function toggleMark() {
+  const i = P.idx;
+  meta.marks = meta.marks.includes(i) ? meta.marks.filter((x) => x !== i) : [...meta.marks, i];
+  saveMeta();
+  document.querySelector(`.s[data-i="${i}"]`)?.classList.toggle('mk', meta.marks.includes(i));
+  updateMarkBtn();
+  toast(meta.marks.includes(i) ? 'სანიშნე დაემატა.' : 'სანიშნე წაიშალა.');
+}
+
+/* quiz: questions are built from the book itself, offline and without limits */
+function words(s) { return s.match(/[\p{L}][\p{L}\-’']*/gu) || []; }
+let vocab = null;
+function buildVocab() {
+  const counts = new Map();
+  for (const s of book.segs) for (const w of words(s)) if (w.length >= 5) counts.set(w.toLowerCase(), w);
+  vocab = [...counts.values()];
+}
+function makeQuestion(range) {
+  if (!vocab) buildVocab();
+  const pickFromMistakes = meta.mistakes.length && Math.random() < 0.4;
+  for (let tries = 0; tries < 60; tries++) {
+    let i;
+    if (pickFromMistakes && tries === 0) i = meta.mistakes[Math.floor(Math.random() * meta.mistakes.length)];
+    else i = range[0] + Math.floor(Math.random() * (range[1] - range[0]));
+    const s = book.segs[i];
+    if (!s || s.length < 40 || s.length > 260) continue;
+    const ws = words(s).filter((w, k) => k > 0 && w.length >= 5);
+    if (!ws.length) continue;
+    const target = ws.sort((a, b) => b.length - a.length)[Math.floor(Math.random() * Math.min(2, ws.length))];
+    const geo = /[\u10A0-\u10FF]/.test(target);
+    const pool = vocab.filter((w) => w.toLowerCase() !== target.toLowerCase() && /[\u10A0-\u10FF]/.test(w) === geo && Math.abs(w.length - target.length) <= 3);
+    if (pool.length < 3) continue;
+    const opts = new Set([target]);
+    while (opts.size < 4) opts.add(pool[Math.floor(Math.random() * pool.length)]);
+    const options = [...opts].sort(() => Math.random() - 0.5);
+    const at = s.indexOf(target);
+    return { i, target, options, before: s.slice(0, at), after: s.slice(at + target.length), picked: null };
+  }
+  return null;
+}
+function quizRange() {
+  if (!quiz || quiz.scope === 'all' || !book.toc.length) return [0, book.segs.length];
+  const k = +quiz.scope;
+  const start = book.toc[k].seg;
+  const end = k + 1 < book.toc.length ? book.toc[k + 1].seg : book.segs.length;
+  return end - start > 3 ? [start, end] : [0, book.segs.length];
+}
+function renderQuiz(pane) {
+  if (!quiz) { quiz = { scope: 'all', n: 0, right: 0 }; quiz.q = makeQuestion(quizRange()); }
+  const q = quiz.q;
+  pane.innerHTML = `
+    <div class="quiz">
+      <div class="qhead">
+        <span>კითხვა ${quiz.n + 1} · სწორი ${quiz.right} / ${quiz.n}</span>
+        ${book.toc.length ? `<select id="scope" aria-label="რომელი ნაწილიდან"><option value="all">მთელი წიგნი</option>${book.toc.map((t, k) => `<option value="${k}" ${String(k) === quiz.scope ? 'selected' : ''}>${esc(t.title.slice(0, 40))}</option>`).join('')}</select>` : ''}
+      </div>
+      ${q ? `<p class="qtext">${esc(q.before)}<span class="blank">${q.picked ? esc(q.target) : '______'}</span>${esc(q.after)}</p>
+      <div class="opts">${q.options.map((o) => {
+        let c = '';
+        if (q.picked) { if (o === q.target) c = 'ok'; else if (o === q.picked) c = 'bad'; }
+        return `<button class="opt ${c}" data-opt="${esc(o)}" ${q.picked ? 'disabled' : ''}>${esc(o)}</button>`;
+      }).join('')}</div>
+      ${q.picked ? `<div class="fb ${q.picked === q.target ? 'ok' : 'bad'}">${q.picked === q.target ? 'სწორია!' : `სწორი პასუხია: <b>${esc(q.target)}</b>`}</div>
+      <div class="row"><button class="ghost" id="listen">მოისმინე</button><button class="primary" id="nextQ">შემდეგი კითხვა</button></div>` : ''}`
+      : '<p class="empty">ამ ნაწილიდან კითხვის შედგენა ვერ მოხერხდა.</p>'}
+    </div>`;
+  const sc = document.getElementById('scope');
+  if (sc) sc.onchange = () => { quiz.scope = sc.value; quiz.q = makeQuestion(quizRange()); renderQuiz(pane); };
+  pane.onclick = (e) => {
+    const o = e.target.closest('[data-opt]');
+    if (o && q && !q.picked) {
+      q.picked = o.dataset.opt;
+      quiz.n++;
+      if (q.picked === q.target) { quiz.right++; meta.mistakes = meta.mistakes.filter((x) => x !== q.i); }
+      else if (!meta.mistakes.includes(q.i)) meta.mistakes = [...meta.mistakes, q.i].slice(-200);
+      saveMeta();
+      renderQuiz(pane);
+    } else if (e.target.closest('#nextQ')) { quiz.q = makeQuestion(quizRange()); renderQuiz(pane); }
+    else if (e.target.closest('#listen')) { playAt(q.i); }
+  };
+}
+
+/* settings */
+const sampleAudio = new Audio();
+async function hear(text, lang) {
+  try {
+    const wav = await synth(text, lang);
+    sampleAudio.src = URL.createObjectURL(new Blob([wav], { type: 'audio/wav' }));
+    sampleAudio.play().catch(() => {});
+  } catch (e) { toast('მოსმენა ვერ მოხერხდა. ხმა ჯერ ჩამოსატვირთია.'); }
+}
+function renderSettings() {
+  $app.innerHTML = `
+  <main class="page">
+    <header class="bar"><a class="icon-btn" href="#/" aria-label="უკან">${icon.back}</a><h1 class="grow">პარამეტრები</h1></header>
+    <h2 class="label">ხმები</h2>
+    <ul class="list voices" id="voices"></ul>
+    <h2 class="label">სიცხადე</h2>
+    <div class="seg" role="radiogroup" aria-label="სიცხადე">${Object.entries(CLARITY).map(([k, c]) => `<button role="radio" aria-checked="${k === clarity}" class="${k === clarity ? 'on' : ''}" data-cl="${k}">${c.label}</button>`).join('')}</div>
+    <h2 class="label">წარმოთქმის გასწორება</h2>
+    <form class="fix" id="fixForm">
+      <input id="fixFrom" placeholder="სიტყვა" aria-label="სიტყვა" required>
+      <input id="fixTo" placeholder="როგორ წაიკითხოს" aria-label="როგორ წაიკითხოს" required>
+      <button class="pill" type="submit">დამატება</button>
+    </form>
+    <ul class="list fixes" id="fixes"></ul>
+  </main>`;
+  document.querySelector('.seg').onclick = (e) => {
+    const b = e.target.closest('[data-cl]');
+    if (!b) return;
+    clarity = b.dataset.cl;
+    localStorage.setItem('clarity', clarity);
+    renderSettings();
+    const l = Object.keys(LANGS).find((x) => voiceState[x]);
+    if (l) hear(SAMPLE[l], l);
+  };
+  const form = document.getElementById('fixForm');
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const from = document.getElementById('fixFrom').value.trim();
+    const to = document.getElementById('fixTo').value.trim();
+    if (!from || !to) return;
+    fixes = [...fixes.filter((f) => f.from.toLowerCase() !== from.toLowerCase()), { from, to }];
+    localStorage.setItem('fixes', JSON.stringify(fixes));
+    renderSettings();
+  };
+  renderFixes();
+  refreshVoiceUI();
+}
+function renderFixes() {
+  const ul = document.getElementById('fixes');
+  if (!ul) return;
+  ul.innerHTML = fixes.map((f, k) => `<li><span class="grow"><b>${esc(f.from)}</b><small>→ ${esc(f.to)}</small></span>
+    <button class="pill" data-hear="${k}">მოსმენა</button><button class="icon-btn" data-rmfix="${k}" aria-label="წაშლა">${icon.trash}</button></li>`).join('');
+  ul.onclick = (e) => {
+    const h = e.target.closest('[data-hear]');
+    const r = e.target.closest('[data-rmfix]');
+    if (h) { const f = fixes[+h.dataset.hear]; hear(f.from, segLang(f.from, voiceState.en ? 'en' : 'de')); }
+    if (r) { fixes.splice(+r.dataset.rmfix, 1); localStorage.setItem('fixes', JSON.stringify(fixes)); renderFixes(); }
+  };
+}
+function refreshVoiceUI() {
+  const ul = document.getElementById('voices');
+  if (ul) {
+    ul.innerHTML = Object.entries(LANGS).map(([l, name]) => {
+      const d = download[l];
+      const state = d ? `${d.total ? Math.round((100 * d.loaded) / d.total) : '…'}%` : voiceState[l] ? 'ჩამოტვირთულია' : `${VOICE_MB[l]} MB`;
+      const btn = d ? '' : voiceState[l]
+        ? `<button class="pill" data-try="${l}">მოსმენა</button><button class="icon-btn" data-rm="${l}" aria-label="ხმის წაშლა: ${name}">${icon.trash}</button>`
+        : `<button class="pill" data-dl="${l}">ჩამოტვირთვა</button>`;
+      return `<li><span class="tag">${l.toUpperCase()}</span><span class="grow"><b>${name}</b><small>${state}</small></span>${btn}</li>`;
+    }).join('');
+    ul.onclick = (e) => {
+      const d = e.target.closest('[data-dl]');
+      const r = e.target.closest('[data-rm]');
+      if (d) { download[d.dataset.dl] = { loaded: 0, total: 0 }; worker.postMessage({ type: 'prepare', lang: d.dataset.dl }); refreshVoiceUI(); }
+      if (r && confirm('წაიშალოს ეს ხმა?')) worker.postMessage({ type: 'remove', lang: r.dataset.rm });
+      const t = e.target.closest('[data-try]');
+      if (t) hear(SAMPLE[t.dataset.try], t.dataset.try);
+    };
+  }
+  const note = document.getElementById('voiceNote');
+  if (note && book) {
+    const d = download[book.lang];
+    note.innerHTML = d ? `<div class="note" role="status">ხმა იტვირთება (ერთხელ): ${d.total ? Math.round((100 * d.loaded) / d.total) : 0}%<span class="bar-line"><i style="width:${d.total ? (100 * d.loaded) / d.total : 3}%"></i></span></div>` : '';
+  }
+}
+
+/* keyboard on computers */
+document.addEventListener('keydown', (e) => {
+  if (!book || /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName || '')) return;
+  if (e.code === 'Space') { e.preventDefault(); toggle(); }
+  else if (e.key === 'ArrowRight') playAt(P.idx + 1);
+  else if (e.key === 'ArrowLeft') playAt(P.idx - 1);
+});
+
+window.addEventListener('pagehide', flushMeta);
+document.addEventListener('visibilitychange', () => { if (document.hidden) flushMeta(); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+await loadMetas();
+render();
