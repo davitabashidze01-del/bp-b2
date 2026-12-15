@@ -1,9 +1,8 @@
-import { importFile, segLang } from './import.js?v=1';
+import { importFile, segLang } from './import.js?v=2';
 
 const $app = document.getElementById('app');
 const audio = document.getElementById('audio');
 const LANGS = { ka: 'ქართული', en: 'English', de: 'Deutsch' };
-const VOICE_MB = { ka: 63, en: 63, de: 63 };
 const CHARS_PER_SEC = 13;
 const CLARITY = {
   natural: { label: 'ბუნებრივი', length: 1, noise: 0.667, noiseW: 0.8, pause: 0.15 },
@@ -57,30 +56,129 @@ const dbPut = (s, v) => tx(s, 'readwrite', (o) => o.put(v));
 const dbDel = (s, k) => tx(s, 'readwrite', (o) => o.delete(k));
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
-/* ---------------- speech worker ---------------- */
-const worker = new Worker('tts-worker.js?v=1');
+/* ---------------- voices ---------------- */
+// Built-in voices come from the public Piper catalog (free, no account). New ones appear here by themselves.
+const CATALOG_URL = 'https://huggingface.co/rhasspy/piper-voices/resolve/main/voices.json';
+const DEFAULT_VOICE = {
+  ka: 'ka/ka_GE/natia/medium/ka_GE-natia-medium',
+  en: 'en/en_US/lessac/medium/en_US-lessac-medium',
+  de: 'de/de_DE/thorsten/medium/de_DE-thorsten-medium'
+};
+const QUALITY = { x_low: 0, low: 1, medium: 2, high: 3 };
+const QLABEL = { x_low: 'დაბალი', low: 'დაბალი', medium: 'საშუალო', high: 'მაღალი' };
+const GENDER = {
+  natia: 'ქალი', kerstin: 'ქალი', eva_k: 'ქალი', ramona: 'ქალი', thorsten: 'კაცი', thorsten_emotional: 'კაცი', karlsson: 'კაცი', pavoque: 'კაცი',
+  lessac: 'ქალი', ljspeech: 'ქალი', amy: 'ქალი', kathleen: 'ქალი', kristin: 'ქალი', hfc_female: 'ქალი', hfc_male: 'კაცი', ryan: 'კაცი', joe: 'კაცი',
+  john: 'კაცი', kusal: 'კაცი', bryce: 'კაცი', danny: 'კაცი', norman: 'კაცი', reza_ibrahim: 'კაცი', alan: 'კაცი', alba: 'ქალი', jenny_dioco: 'ქალი',
+  northern_english_male: 'კაცი', southern_english_female: 'ქალი', cori: 'ქალი'
+};
+const BASE_CATALOG = [
+  { key: 'ka_GE-natia-medium', path: DEFAULT_VOICE.ka, lang: 'ka', name: 'natia', region: 'GE', quality: 'medium', speakers: 1, size: 63 },
+  { key: 'en_US-lessac-medium', path: DEFAULT_VOICE.en, lang: 'en', name: 'lessac', region: 'US', quality: 'medium', speakers: 1, size: 63 },
+  { key: 'de_DE-thorsten-medium', path: DEFAULT_VOICE.de, lang: 'de', name: 'thorsten', region: 'DE', quality: 'medium', speakers: 1, size: 63 }
+];
+let catalog = JSON.parse(localStorage.getItem('catalog') || 'null') || BASE_CATALOG;
+let choice = JSON.parse(localStorage.getItem('voiceChoice') || '{}'); // lang -> piper path or 'web:<name>'
+const saveChoice = () => localStorage.setItem('voiceChoice', JSON.stringify(choice));
+const have = {};      // piper path -> downloaded
+const download = {};  // piper path -> {loaded,total}
+let webVoices = [];   // online voices the browser offers for free (e.g. Microsoft Edge "Natural")
+
+const worker = new Worker('tts-worker.js?v=2');
 const jobs = new Map();
 let jobId = 0;
-const voiceState = { ka: null, en: null, de: null }; // true = downloaded
-const download = {}; // lang -> {loaded,total}
 worker.onmessage = (e) => {
   const m = e.data;
   if (m.type === 'audio') { jobs.get(m.id)?.ok(m.wav); jobs.delete(m.id); }
   else if (m.type === 'error' && m.id != null) { jobs.get(m.id)?.fail(new Error(m.message)); jobs.delete(m.id); }
-  else if (m.type === 'error') { delete download[m.lang]; toast('ხმის ჩამოტვირთვა ვერ მოხერხდა. საჭიროა ინტერნეტი (ერთხელ).'); refreshVoiceUI(); }
-  else if (m.type === 'progress') { download[m.lang] = m; voiceState[m.lang] = false; refreshVoiceUI(); }
-  else if (m.type === 'ready' || m.type === 'prepared') { delete download[m.lang]; voiceState[m.lang] = true; refreshVoiceUI(); }
-  else if (m.type === 'status') { Object.assign(voiceState, m.voices); refreshVoiceUI(); }
-  else if (m.type === 'removed') { voiceState[m.lang] = false; refreshVoiceUI(); }
+  else if (m.type === 'error') { delete download[m.voice]; toast('ხმის ჩამოტვირთვა ვერ მოხერხდა. საჭიროა ინტერნეტი (ერთხელ).'); refreshVoiceUI(); }
+  else if (m.type === 'progress') { download[m.voice] = m; refreshVoiceUI(); }
+  else if (m.type === 'ready' || m.type === 'prepared') { delete download[m.voice]; have[m.voice] = true; refreshVoiceUI(); }
+  else if (m.type === 'status') { Object.assign(have, m.voices); refreshVoiceUI(); }
+  else if (m.type === 'removed') { have[m.voice] = false; refreshVoiceUI(); }
 };
-worker.postMessage({ type: 'status' });
-function synth(text, lang) {
+const askStatus = () => worker.postMessage({ type: 'status', voices: catalog.map((v) => v.path) });
+askStatus();
+function synth(text, voice) {
   return new Promise((ok, fail) => {
     const id = ++jobId;
     jobs.set(id, { ok, fail });
-    worker.postMessage({ type: 'speak', id, text: prepareText(text), lang, opts: CLARITY[clarity] });
+    worker.postMessage({ type: 'speak', id, text: prepareText(text), voice, opts: CLARITY[clarity] });
   });
 }
+function prepareVoice(path) {
+  if (!have[path] && !download[path]) { download[path] = { loaded: 0, total: 0 }; worker.postMessage({ type: 'prepare', voice: path }); }
+}
+
+function loadWebVoices() {
+  webVoices = speechSynthesis.getVoices().filter((v) => !v.localService && /^(ka|en|de)/i.test(v.lang));
+  refreshVoiceUI();
+}
+if ('speechSynthesis' in window) { loadWebVoices(); speechSynthesis.addEventListener('voiceschanged', loadWebVoices); }
+const webFor = (lang) => webVoices.filter((v) => v.lang.toLowerCase().startsWith(lang)).sort((a, b) => /natural/i.test(b.name) - /natural/i.test(a.name));
+const autoWeb = (lang) => webFor(lang).find((v) => /natural/i.test(v.name));
+function bestDownloaded(lang) {
+  return catalog.filter((v) => v.lang === lang && have[v.path]).sort((a, b) => QUALITY[b.quality] - QUALITY[a.quality])[0]?.path;
+}
+function piperPath(lang) {
+  const c = choice[lang];
+  return c && !c.startsWith('web:') ? c : bestDownloaded(lang) || DEFAULT_VOICE[lang];
+}
+// Online browser voice when it is there, built-in voice otherwise (and always when offline).
+function engineFor(lang) {
+  const c = choice[lang];
+  if (navigator.onLine && 'speechSynthesis' in window) {
+    if (c && c.startsWith('web:')) { const v = webVoices.find((x) => x.name === c.slice(4)); if (v) return { web: v }; }
+    if (!c) { const v = autoWeb(lang); if (v) return { web: v }; }
+  }
+  return { path: piperPath(lang) };
+}
+function activeId(lang) {
+  const e = engineFor(lang);
+  return e.web ? 'web:' + e.web.name : e.path;
+}
+
+async function refreshCatalog(force) {
+  if (!navigator.onLine) return;
+  if (!force && Date.now() - (+localStorage.getItem('catalogAt') || 0) < 12 * 3600e3) return;
+  try {
+    const all = await (await fetch(CATALOG_URL, { cache: 'no-store' })).json();
+    const list = [];
+    for (const v of Object.values(all)) {
+      const fam = v.language && v.language.family;
+      if (!LANGS[fam]) continue;
+      const onnx = Object.keys(v.files || {}).find((f) => f.endsWith('.onnx'));
+      if (!onnx) continue;
+      list.push({ key: v.key, path: onnx.slice(0, -5), lang: fam, name: v.name, region: v.language.region, quality: v.quality, speakers: v.num_speakers, size: Math.round(v.files[onnx].size_bytes / 1e6) });
+    }
+    if (!list.length) return;
+    catalog = list;
+    localStorage.setItem('catalog', JSON.stringify(list));
+    localStorage.setItem('catalogAt', Date.now());
+    askStatus();
+    autoUpgrade();
+    refreshVoiceUI();
+  } catch (e) { /* offline or catalog unavailable: keep the old list */ }
+}
+// A voice that was not in the catalog before, and is at least as good as the one in use, is downloaded and used.
+function autoUpgrade() {
+  const known = new Set(JSON.parse(localStorage.getItem('knownVoices') || '[]'));
+  const first = known.size === 0;
+  const fresh = catalog.filter((v) => !known.has(v.key));
+  for (const v of catalog) known.add(v.key);
+  localStorage.setItem('knownVoices', JSON.stringify([...known]));
+  if (first) return;
+  for (const lang of Object.keys(LANGS)) {
+    const best = fresh.filter((v) => v.lang === lang).sort((a, b) => QUALITY[b.quality] - QUALITY[a.quality])[0];
+    if (!best) continue;
+    const cur = catalog.find((v) => v.path === piperPath(lang));
+    if (cur && QUALITY[best.quality] < QUALITY[cur.quality]) continue;
+    if (!(choice[lang] || '').startsWith('web:')) { choice[lang] = best.path; saveChoice(); }
+    prepareVoice(best.path);
+    toast(`ახალი ხმა (${LANGS[lang]}): ${best.name}. ჩამოიტვირთება და გამოიყენება.`);
+  }
+}
+window.addEventListener('online', () => refreshCatalog());
 
 /* ---------------- helpers ---------------- */
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -136,24 +234,26 @@ function flushMeta() {
 }
 
 /* ---------------- player ---------------- */
-const P = { idx: 0, playing: false, waiting: false, rate: +(localStorage.getItem('rate') || 1), cache: new Map(), inflight: null, failed: new Set() };
+const P = { idx: 0, playing: false, waiting: false, rate: +(localStorage.getItem('rate') || 1), cache: new Map(), inflight: null, failed: new Set(), forcePiper: new Set() };
+let utterToken = 0;
+function engineAt(i) { return P.forcePiper.has(i) ? { path: piperPath(langOf(i)) } : engineFor(langOf(i)); }
 
 function langOf(i) { return segLang(book.segs[i], book.lang); }
 function prune() {
   for (const [k, u] of P.cache) if (k < P.idx - 2 || k > P.idx + AHEAD + 4) { URL.revokeObjectURL(u); P.cache.delete(k); }
 }
-function clearCache() { for (const u of P.cache.values()) URL.revokeObjectURL(u); P.cache.clear(); P.failed.clear(); }
+function clearCache() { for (const u of P.cache.values()) URL.revokeObjectURL(u); P.cache.clear(); P.failed.clear(); P.forcePiper.clear(); }
 function fill() {
   if (!book || P.inflight != null) return;
   const end = Math.min(book.segs.length, P.idx + AHEAD);
   for (let i = P.idx; i < end; i++) {
-    if (!P.cache.has(i) && !P.failed.has(i)) { request(i); return; }
+    if (!P.cache.has(i) && !P.failed.has(i) && engineAt(i).path) { request(i); return; }
   }
 }
 function request(i) {
   P.inflight = i;
   const id = book.id;
-  synth(book.segs[i], langOf(i))
+  synth(book.segs[i], engineAt(i).path)
     .then((wav) => {
       if (!book || book.id !== id) return;
       P.cache.set(i, URL.createObjectURL(new Blob([wav], { type: 'audio/wav' })));
@@ -167,7 +267,7 @@ function request(i) {
         P.waiting = false;
         P.playing = false;
         updatePlayer();
-        if (!navigator.onLine && !voiceState[langOf(i)]) toast('ხმის ჩამოსატვირთად ერთხელ ინტერნეტი სჭირდება.');
+        if (!navigator.onLine && !have[engineAt(i).path]) toast('ხმის ჩამოსატვირთად ერთხელ ინტერნეტი სჭირდება.');
         else toast('ამ ადგილის წაკითხვა ვერ მოხერხდა.');
       }
     })
@@ -190,10 +290,37 @@ function playAt(i) {
   meta.pos = i;
   saveMeta();
   highlight(true);
+  utterToken++;
+  const eng = engineAt(i);
+  if (eng.web) { speakWeb(i, eng.web); fill(); updateMedia(); return; }
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
   if (P.cache.has(i)) startAudio();
   else { P.waiting = true; audio.pause(); updatePlayer(); }
   fill();
   updateMedia();
+}
+function nextSeg() {
+  if (!P.playing || !book) return;
+  if (P.idx + 1 < book.segs.length) playAt(P.idx + 1);
+  else { P.playing = false; updatePlayer(); updateMedia(); }
+}
+function speakWeb(i, voice) {
+  audio.pause();
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(prepareText(book.segs[i]));
+  u.voice = voice;
+  u.lang = voice.lang;
+  u.rate = Math.max(0.5, Math.min(2.5, P.rate / CLARITY[clarity].length));
+  const tok = utterToken;
+  u.onend = () => { if (tok === utterToken) setTimeout(() => { if (tok === utterToken) nextSeg(); }, CLARITY[clarity].pause * 1000); };
+  u.onerror = (e) => {
+    if (tok !== utterToken || e.error === 'interrupted' || e.error === 'canceled') return;
+    P.forcePiper.add(i); // online voice failed (e.g. connection lost): continue with the built-in one
+    if (P.playing) playAt(i);
+  };
+  P.waiting = false;
+  speechSynthesis.speak(u);
+  updatePlayer();
 }
 function moveTo(i) {
   if (P.playing) return playAt(i);
@@ -203,13 +330,13 @@ function moveTo(i) {
   highlight(true);
   updatePlayer();
 }
-function pause() { P.playing = false; P.waiting = false; audio.pause(); updatePlayer(); updateMedia(); }
+function pause() {
+  P.playing = false; P.waiting = false; utterToken++;
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  audio.pause(); updatePlayer(); updateMedia();
+}
 function toggle() { if (P.playing) pause(); else playAt(P.idx); }
-audio.addEventListener('ended', () => {
-  if (!P.playing || !book) return;
-  if (P.idx + 1 < book.segs.length) playAt(P.idx + 1);
-  else { P.playing = false; updatePlayer(); }
-});
+audio.addEventListener('ended', nextSeg);
 audio.addEventListener('pause', () => {
   // headphones removed or system pause
   if (P.playing && !P.waiting && !audio.ended && audio.currentTime < audio.duration - 0.05) { P.playing = false; updatePlayer(); updateMedia(); }
@@ -219,6 +346,7 @@ function setRate() {
   P.rate = rates[(rates.indexOf(P.rate) + 1) % rates.length] || 1;
   localStorage.setItem('rate', P.rate);
   audio.playbackRate = P.rate;
+  if (P.playing && book && engineAt(P.idx).web) playAt(P.idx);
   updatePlayer();
 }
 function chapterAt(i) {
@@ -341,7 +469,7 @@ async function openBook(id) {
   quiz = null; searchQ = '';
   const need = new Set([book.lang]);
   if (book.lang !== 'ka' && book.segs.some((s, i) => i < 400 && segLang(s, book.lang) === 'ka')) need.add('ka');
-  for (const l of need) if (voiceState[l] === false || voiceState[l] == null) worker.postMessage({ type: 'prepare', lang: l });
+  for (const l of need) { const e = engineFor(l); prepareVoice(e.web ? piperPath(l) : e.path); }
   await loadMetas();
 }
 function closeBook() {
@@ -567,19 +695,33 @@ function renderQuiz(pane) {
 
 /* settings */
 const sampleAudio = new Audio();
-async function hear(text, lang) {
+// Plays a short line with a given voice id ('web:<name>' or a piper path), or the voice in use for a language.
+async function hear(text, lang, id) {
+  id = id || activeId(lang);
+  if (id.startsWith('web:')) {
+    const v = webVoices.find((x) => x.name === id.slice(4));
+    if (v) {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(prepareText(text));
+      u.voice = v; u.lang = v.lang; u.rate = 1 / CLARITY[clarity].length;
+      speechSynthesis.speak(u);
+      return;
+    }
+    id = piperPath(lang);
+  }
   try {
-    const wav = await synth(text, lang);
+    const wav = await synth(text, id);
     sampleAudio.src = URL.createObjectURL(new Blob([wav], { type: 'audio/wav' }));
     sampleAudio.play().catch(() => {});
   } catch (e) { toast('მოსმენა ვერ მოხერხდა. ხმა ჯერ ჩამოსატვირთია.'); }
 }
+const expanded = {};
+let catalogChecked = false;
 function renderSettings() {
   $app.innerHTML = `
   <main class="page">
     <header class="bar"><a class="icon-btn" href="#/" aria-label="უკან">${icon.back}</a><h1 class="grow">პარამეტრები</h1></header>
-    <h2 class="label">ხმები</h2>
-    <ul class="list voices" id="voices"></ul>
+    <div id="voices"></div>
     <h2 class="label">სიცხადე</h2>
     <div class="seg" role="radiogroup" aria-label="სიცხადე">${Object.entries(CLARITY).map(([k, c]) => `<button role="radio" aria-checked="${k === clarity}" class="${k === clarity ? 'on' : ''}" data-cl="${k}">${c.label}</button>`).join('')}</div>
     <h2 class="label">წარმოთქმის გასწორება</h2>
@@ -596,11 +738,9 @@ function renderSettings() {
     clarity = b.dataset.cl;
     localStorage.setItem('clarity', clarity);
     renderSettings();
-    const l = Object.keys(LANGS).find((x) => voiceState[x]);
-    if (l) hear(SAMPLE[l], l);
+    hear(SAMPLE.ka, 'ka');
   };
-  const form = document.getElementById('fixForm');
-  form.onsubmit = (e) => {
+  document.getElementById('fixForm').onsubmit = (e) => {
     e.preventDefault();
     const from = document.getElementById('fixFrom').value.trim();
     const to = document.getElementById('fixTo').value.trim();
@@ -611,6 +751,7 @@ function renderSettings() {
   };
   renderFixes();
   refreshVoiceUI();
+  if (!catalogChecked) { catalogChecked = true; refreshCatalog(true); }
 }
 function renderFixes() {
   const ul = document.getElementById('fixes');
@@ -620,33 +761,63 @@ function renderFixes() {
   ul.onclick = (e) => {
     const h = e.target.closest('[data-hear]');
     const r = e.target.closest('[data-rmfix]');
-    if (h) { const f = fixes[+h.dataset.hear]; hear(f.from, segLang(f.from, voiceState.en ? 'en' : 'de')); }
+    if (h) { const f = fixes[+h.dataset.hear]; hear(f.from, segLang(f.from, 'en')); }
     if (r) { fixes.splice(+r.dataset.rmfix, 1); localStorage.setItem('fixes', JSON.stringify(fixes)); renderFixes(); }
   };
 }
+function voiceRows(lang) {
+  const act = activeId(lang);
+  const rows = webFor(lang).map((v) => ({
+    id: 'web:' + v.name,
+    title: v.name.replace(/^Microsoft\s+/, '').replace(/\s*-\s*[^-]*$/, ''),
+    sub: 'ონლაინ ხმა · ინტერნეტით',
+    ready: true, web: true
+  }));
+  const list = catalog.filter((v) => v.lang === lang)
+    .sort((a, b) => (!!have[b.path] - !!have[a.path]) || QUALITY[b.quality] - QUALITY[a.quality] || a.name.localeCompare(b.name));
+  for (const v of list) {
+    const g = GENDER[v.name] || (v.speakers > 1 ? `${v.speakers} ხმა` : '');
+    rows.push({
+      id: v.path,
+      title: v.name.replace(/_/g, ' ') + (v.region ? ` (${v.region})` : ''),
+      sub: [QLABEL[v.quality] + ' ხარისხი', g, have[v.path] ? 'ჩამოტვირთულია' : v.size + ' MB'].filter(Boolean).join(' · '),
+      ready: !!have[v.path], quality: QUALITY[v.quality]
+    });
+  }
+  const show = expanded[lang] ? rows : rows.filter((r, k) => r.web || r.ready || r.id === act || k < 4);
+  return { rows: show, more: rows.length - show.length, act };
+}
 function refreshVoiceUI() {
-  const ul = document.getElementById('voices');
-  if (ul) {
-    ul.innerHTML = Object.entries(LANGS).map(([l, name]) => {
-      const d = download[l];
-      const state = d ? `${d.total ? Math.round((100 * d.loaded) / d.total) : '…'}%` : voiceState[l] ? 'ჩამოტვირთულია' : `${VOICE_MB[l]} MB`;
-      const btn = d ? '' : voiceState[l]
-        ? `<button class="pill" data-try="${l}">მოსმენა</button><button class="icon-btn" data-rm="${l}" aria-label="ხმის წაშლა: ${name}">${icon.trash}</button>`
-        : `<button class="pill" data-dl="${l}">ჩამოტვირთვა</button>`;
-      return `<li><span class="tag">${l.toUpperCase()}</span><span class="grow"><b>${name}</b><small>${state}</small></span>${btn}</li>`;
+  const box = document.getElementById('voices');
+  if (box) {
+    box.innerHTML = Object.entries(LANGS).map(([lang, name]) => {
+      const { rows, more, act } = voiceRows(lang);
+      return `<h2 class="label">${name}</h2><ul class="list voices">${rows.map((r) => {
+        const d = download[r.id];
+        const on = r.id === act;
+        let btns;
+        if (d) btns = `<span class="pct">${d.total ? Math.round((100 * d.loaded) / d.total) : 0}%</span>`;
+        else if (r.ready) btns = `<button class="pill" data-try="${esc(r.id)}" data-lang="${lang}">მოსმენა</button>` +
+          (on ? '<span class="badge">არჩეულია</span>' : `<button class="pill" data-pick="${esc(r.id)}" data-lang="${lang}">არჩევა</button>`) +
+          (!r.web && !on ? `<button class="icon-btn" data-rm="${esc(r.id)}" aria-label="წაშლა">${icon.trash}</button>` : '');
+        else btns = `<button class="pill" data-get="${esc(r.id)}" data-lang="${lang}">ჩამოტვირთვა</button>`;
+        return `<li class="${on ? 'sel' : ''}"><span class="grow"><b>${esc(r.title)}</b><small>${esc(r.sub)}</small></span>${btns}</li>`;
+      }).join('')}${more > 0 ? `<li><button class="link" data-more="${lang}">ყველა ხმა (+${more})</button></li>` : ''}</ul>`;
     }).join('');
-    ul.onclick = (e) => {
-      const d = e.target.closest('[data-dl]');
-      const r = e.target.closest('[data-rm]');
-      if (d) { download[d.dataset.dl] = { loaded: 0, total: 0 }; worker.postMessage({ type: 'prepare', lang: d.dataset.dl }); refreshVoiceUI(); }
-      if (r && confirm('წაიშალოს ეს ხმა?')) worker.postMessage({ type: 'remove', lang: r.dataset.rm });
-      const t = e.target.closest('[data-try]');
-      if (t) hear(SAMPLE[t.dataset.try], t.dataset.try);
+    box.onclick = (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      const lang = b.dataset.lang;
+      if (b.dataset.more) { expanded[b.dataset.more] = true; refreshVoiceUI(); }
+      else if (b.dataset.try) hear(SAMPLE[lang], lang, b.dataset.try);
+      else if (b.dataset.pick) { choice[lang] = b.dataset.pick; saveChoice(); refreshVoiceUI(); hear(SAMPLE[lang], lang); }
+      else if (b.dataset.get) { choice[lang] = b.dataset.get; saveChoice(); prepareVoice(b.dataset.get); refreshVoiceUI(); }
+      else if (b.dataset.rm && confirm('წაიშალოს ეს ხმა?')) worker.postMessage({ type: 'remove', voice: b.dataset.rm });
     };
   }
   const note = document.getElementById('voiceNote');
   if (note && book) {
-    const d = download[book.lang];
+    const d = download[piperPath(book.lang)];
     note.innerHTML = d ? `<div class="note" role="status">ხმა იტვირთება (ერთხელ): ${d.total ? Math.round((100 * d.loaded) / d.total) : 0}%<span class="bar-line"><i style="width:${d.total ? (100 * d.loaded) / d.total : 3}%"></i></span></div>` : '';
   }
 }
@@ -665,3 +836,4 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 
 await loadMetas();
 render();
+refreshCatalog();

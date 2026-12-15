@@ -1,6 +1,6 @@
 // App shell is cached at install; libraries are cached the first time they are used.
-const C = 'reader-v1';
-const SHELL = ['./', 'index.html', 'app.css?v=1', 'app.js?v=1', 'import.js?v=1', 'tts-worker.js?v=1', 'manifest.json', 'icon-192.png', 'icon-512.png'];
+const C = 'reader-v2';
+const SHELL = ['./', 'index.html', 'app.css?v=2', 'app.js?v=2', 'import.js?v=2', 'tts-worker.js?v=2', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 const LIBS = 'reader-libs-v1';
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(C).then((c) => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', (e) => {

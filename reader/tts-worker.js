@@ -5,13 +5,11 @@ importScripts('vendor/ort/ort.wasm.min.js', 'vendor/piper/piper_phonemize.js');
 ort.env.wasm.numThreads = 1;
 ort.env.wasm.wasmPaths = new URL('vendor/ort/', self.location.href).href;
 
-const HF = 'https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/';
-const VOICES = {
-  ka: 'ka/ka_GE/natia/medium/ka_GE-natia-medium',
-  en: 'en/en_US/lessac/medium/en_US-lessac-medium',
-  de: 'de/de_DE/thorsten/medium/de_DE-thorsten-medium'
-};
+// A voice is named by its path in the public Piper catalog, e.g. ka/ka_GE/natia/medium/ka_GE-natia-medium
+const HF = 'https://huggingface.co/rhasspy/piper-voices/resolve/main/';
+const HF_OLD = 'https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/';
 const CACHE = 'reader-voices-v1';
+const KEEP = 2; // voices kept in memory at once
 const PIPER = new URL('vendor/piper/', self.location.href).href;
 
 const voices = {};      // lang -> {session, config}
@@ -22,7 +20,7 @@ function post(msg) { self.postMessage(msg); }
 
 async function cachedFetch(url, onProgress) {
   const cache = await caches.open(CACHE);
-  const hit = await cache.match(url);
+  const hit = (await cache.match(url)) || (url.startsWith(HF) && (await cache.match(HF_OLD + url.slice(HF.length))));
   if (hit) return hit;
   const res = await fetch(url);
   if (!res.ok) throw new Error('download failed ' + res.status);
@@ -42,27 +40,32 @@ async function cachedFetch(url, onProgress) {
   return new Response(blob);
 }
 
-async function hasVoice(lang) {
+async function hasVoice(path) {
   const cache = await caches.open(CACHE);
-  return !!(await cache.match(HF + VOICES[lang] + '.onnx'));
+  return !!((await cache.match(HF + path + '.onnx')) || (await cache.match(HF_OLD + path + '.onnx')));
 }
 
-function loadVoice(lang) {
-  if (voices[lang]) return Promise.resolve(voices[lang]);
-  if (loading[lang]) return loading[lang];
-  loading[lang] = (async () => {
-    const base = HF + VOICES[lang];
+const used = []; // most recent last
+function loadVoice(path) {
+  const touch = () => { const k = used.indexOf(path); if (k >= 0) used.splice(k, 1); used.push(path); };
+  if (voices[path]) { touch(); return Promise.resolve(voices[path]); }
+  if (loading[path]) return loading[path];
+  loading[path] = (async () => {
+    const base = HF + path;
     const config = await (await cachedFetch(base + '.onnx.json')).json();
     const model = await (await cachedFetch(base + '.onnx', (loaded, total) => {
-      post({ type: 'progress', lang, loaded, total });
+      post({ type: 'progress', voice: path, loaded, total });
     })).arrayBuffer();
     const session = await ort.InferenceSession.create(model, { executionProviders: ['wasm'] });
-    voices[lang] = { session, config };
-    post({ type: 'ready', lang });
-    return voices[lang];
+    voices[path] = { session, config };
+    delete loading[path];
+    touch();
+    while (used.length > KEEP) { const old = used.shift(); voices[old]?.session.release?.(); delete voices[old]; }
+    post({ type: 'ready', voice: path });
+    return voices[path];
   })();
-  loading[lang].catch(() => { delete loading[lang]; });
-  return loading[lang];
+  loading[path].catch(() => { delete loading[path]; });
+  return loading[path];
 }
 
 async function loadPhonemizer() {
@@ -113,8 +116,8 @@ function toWav(samples, rate) {
 }
 
 // opts: length (slower = clearer), noise (lower = steadier), noiseW, pause (seconds of silence after the sentence)
-async function speak(text, lang, opts = {}) {
-  const { session, config } = await loadVoice(lang);
+async function speak(text, path, opts = {}) {
+  const { session, config } = await loadVoice(path);
   const ids = await phonemize(text, config.espeak.voice);
   const inf = config.inference || {};
   const length = (inf.length_scale ?? 1) * (opts.length ?? 1);
@@ -137,30 +140,31 @@ async function speak(text, lang, opts = {}) {
 
 // One job at a time keeps memory low on phones.
 let queue = Promise.resolve();
+const errText = (err) => String((err && err.message) || err);
 self.onmessage = (e) => {
   const m = e.data;
   if (m.type === 'speak') {
     queue = queue.then(async () => {
       try {
-        const wav = await speak(m.text, m.lang, m.opts);
+        const wav = await speak(m.text, m.voice, m.opts);
         self.postMessage({ type: 'audio', id: m.id, wav }, [wav]);
       } catch (err) {
-        post({ type: 'error', id: m.id, message: String(err && err.message || err) });
+        post({ type: 'error', id: m.id, message: errText(err) });
       }
     });
   } else if (m.type === 'prepare') {
-    Promise.all([loadVoice(m.lang), loadPhonemizer()])
-      .then(() => post({ type: 'prepared', lang: m.lang }))
-      .catch((err) => post({ type: 'error', lang: m.lang, message: String(err && err.message || err) }));
+    Promise.all([loadVoice(m.voice), loadPhonemizer()])
+      .then(() => post({ type: 'prepared', voice: m.voice }))
+      .catch((err) => post({ type: 'error', voice: m.voice, message: errText(err) }));
   } else if (m.type === 'status') {
-    Promise.all(Object.keys(VOICES).map(async (l) => [l, await hasVoice(l)]))
+    Promise.all(m.voices.map(async (v) => [v, await hasVoice(v)]))
       .then((pairs) => post({ type: 'status', voices: Object.fromEntries(pairs) }));
   } else if (m.type === 'remove') {
     caches.open(CACHE).then(async (c) => {
-      await c.delete(HF + VOICES[m.lang] + '.onnx');
-      await c.delete(HF + VOICES[m.lang] + '.onnx.json');
-      delete voices[m.lang]; delete loading[m.lang];
-      post({ type: 'removed', lang: m.lang });
+      for (const b of [HF, HF_OLD]) { await c.delete(b + m.voice + '.onnx'); await c.delete(b + m.voice + '.onnx.json'); }
+      voices[m.voice]?.session.release?.();
+      delete voices[m.voice]; delete loading[m.voice];
+      post({ type: 'removed', voice: m.voice });
     });
   }
 };

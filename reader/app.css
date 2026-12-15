@@ -117,3 +117,9 @@ mark { background: var(--hl); color: inherit; border-radius: 3px; }
 #toast.on { opacity: 1; transform: translate(-50%, 0); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation-duration: 2s !important; } }
 .list:empty { display: none; }
+.list li.sel { box-shadow: inset 3px 0 0 var(--accent); padding-left: 10px; margin-left: -14px; padding-right: 0; border-radius: 0; }
+.voices li { flex-wrap: wrap; }
+.voices .pill { height: 36px; padding: 0 12px; font-size: 13px; }
+.badge { font-size: 12px; font-weight: 600; color: var(--accent-ink); background: var(--accent-soft); padding: 6px 10px; border-radius: 999px; }
+.pct { font-size: 13px; font-weight: 600; color: var(--muted); min-width: 44px; text-align: right; }
+.link { border: 0; background: none; color: var(--accent-ink); font-weight: 600; padding: 6px 0; }
