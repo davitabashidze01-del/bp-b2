@@ -39,7 +39,7 @@ const TASKDAYS = {7: 'w1', 10: 'w2', 13: 'w3', 16: 'w4', 19: 'w5', 22: 'w6', 25:
 /* ---------- state ---------- */
 const KEY = 'deutsch-a1a2-v1';
 let S; try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
-const def = {xp: 0, les: {}, w: {}, g: {}, r: {}, ph: {}, wr: {}, day: {}, t: {}, acc: {}, ret: {n: 0, c: 0, gap: 0}, sp: 0, mins: 45};
+const def = {xp: 0, les: {}, w: {}, g: {}, r: {}, ph: {}, wr: {}, day: {}, t: {}, acc: {}, ret: {n: 0, c: 0, gap: 0}, sc: {}, sp: 0, mins: 45};
 for (const k in def) if (S[k] == null) S[k] = def[k];
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
@@ -66,7 +66,7 @@ const streak = () => { let n = 0; const d = new Date(); if (studySec(dkey(d)) < 
 
 /* ---------- spaced repetition (Leitner) ---------- */
 const BOX = [0, 1, 2, 4, 7, 15, 30];
-const logAcc = ok => { const d = today(); const a = S.acc[d] = S.acc[d] || {n: 0, c: 0}; a.n++; if (ok) a.c++; };
+const logAcc = ok => { const d = today(); const a = S.acc[d] = S.acc[d] || {n: 0, c: 0}; a.n++; if (ok) a.c++; const k = SECNAME[SEC] ? SEC : 'words'; const o = S.sc[k] = S.sc[k] || {n: 0, c: 0}; o.n++; if (ok) o.c++; };
 function bump(de, ok) {
   const now = Date.now(); const w = S.w[de] = S.w[de] || {b: 0, n: 0, c: 0, last: 0, due: 0};
   if (w.last && now - w.last > 20 * 36e5) { S.ret.n++; if (ok) S.ret.c++; S.ret.gap += (now - w.last) / DAYMS; }
@@ -86,14 +86,9 @@ const stageWords = a => [...new Set(LES.slice(0, a).flatMap(l => l.c || []).flat
 const A1W = stageWords(15), A2W = ALL;
 function todayWords(d) { const l = LES[d]; if (l.test) return null; const prev = new Set(LES.slice(0, d).flatMap(x => x.c || [])); const fresh = l.c.filter(c => !prev.has(c)); const ws = [...new Map(fresh.flatMap(c => CAT[c].words).map(w => [w.de, w])).values()]; return {n: ws.filter(w => box(w.de) < 1).length, all: ws.length, rev: !fresh.length}; }
 function goalCard(d) {
-  const kn = known(ALL), tw = todayWords(d), a1 = known(A1W);
-  const left = LES.slice(d).filter(l => !l.test).length || 1;
-  return `<div class="card goal2"><div class="gt"><div><b>სიტყვების მიზანი</b><div class="mut sm">აპში ${ALL.length} სიტყვა · ოფიციალურად A1 ≈ 650, A2 ≈ 1300</div></div><div class="big">${kn} <small>/ ${ALL.length}</small></div></div>
-  <div class="meter"><i style="width:${Math.round(kn / ALL.length * 100)}%"></i></div>
-  <div class="st"><div><span class="mut">დღეს</span><b>${tw ? (tw.rev ? 'გამეორება' : '+' + tw.n + ' ახალი') : 'გამოცდა'}</b><span class="mut">${tw && !tw.rev ? 'სულ ' + tw.all + ' სიტყვა ამ თემაში' : 'ძველი სიტყვები'}</span></div>
-  <div><span class="mut">A1 ეტაპი</span><b>${a1} / ${A1W.length}</b><span class="mut">სიტყვა</span></div>
-  <div><span class="mut">A2 ეტაპი</span><b>${kn} / ${A2W.length}</b><span class="mut">სიტყვა</span></div>
-  <div><span class="mut">საშუალოდ</span><b>~${Math.ceil(Math.max(0, ALL.length - kn) / left)}</b><span class="mut">ახალი სიტყვა დღეში</span></div></div></div>`;
+  const kn = known(ALL), tw = todayWords(d);
+  const today = tw ? (tw.rev ? 'გამეორება' : '+' + tw.n + ' ახალი სიტყვა') : 'გამოცდის დღე';
+  return `<div class="card goal2"><div class="gt"><div><span class="mut sm">დღეს</span><div class="big">${today}</div></div><div style="text-align:right"><span class="mut sm">სულ ნასწავლი</span><div class="big">${kn} <small>/ ${ALL.length}</small></div></div></div><div class="meter"><i style="width:${Math.round(kn / ALL.length * 100)}%"></i></div></div>`;
 }
 const doneDays = () => Object.values(S.les).filter(c => c >= 1).length;
 const curDay = () => { for (let i = 0; i < LES.length; i++) if (!(S.les[i] >= 1)) return i; return LES.length - 1; };
@@ -289,69 +284,58 @@ function checkWriting(id) {
 
 /* stats */
 function drawStats() {
-  const days = []; for (let k = 13; k >= 0; k--) { const d = new Date(); d.setDate(d.getDate() - k); days.push(d); }
-  const per = days.map(d => S.t[dkey(d)] || {});
-  const maxM = Math.max(S.mins, ...per.map(o => SECS.reduce((a, [k]) => a + (o[k] || 0), 0) / 60)) || 1;
-  const tot = {}; SECS.forEach(([k]) => { tot[k] = totalBy(k); });
-  const studyAll = SECS.reduce((a, [k]) => a + tot[k], 0), appAll = studyAll + totalBy('other');
-  const hrs = studyAll / 3600;
-  const kn = known(ALL), so = solid(ALL);
-  const accDays = Object.entries(S.acc).filter(([d]) => (Date.now() - new Date(d + 'T12:00').getTime()) < 7 * DAYMS);
-  const a7 = accDays.reduce((a, [, v]) => ({n: a.n + v.n, c: a.c + v.c}), {n: 0, c: 0});
-  const vel = hrs > .25 ? kn / hrs : null;
-  const ret = S.ret.n >= 10 ? S.ret.c / S.ret.n : null;
-  const gap = S.ret.n ? S.ret.gap / S.ret.n : 0;
-  const stab = ret && ret < 1 && gap ? -gap / Math.log(ret) : null;
-  const perDay = Object.keys(S.t).length ? studyAll / 60 / Math.max(1, Object.keys(S.t).filter(d => studySec(d) >= 60).length) : 0;
-  const proj = target => vel && perDay ? Math.max(0, Math.ceil((target - kn) / (vel * perDay / 60))) : null;
-  const avgShare = SHARE[Math.min(3, Math.floor(curDay() / 7))];
-  const gDone = GRAM.filter(g => (S.g[g.id] || 0) >= .8).length;
   const pc = (x, n) => n ? Math.round(x / n * 100) : 0;
+  const sc = k => S.sc[k] || {n: 0, c: 0};
+  const kn = known(ALL), so = solid(ALL);
+  const tot = SECS.reduce((a, [k]) => ({n: a.n + sc(k).n, c: a.c + sc(k).c}), {n: 0, c: 0});
+  const gDone = GRAM.filter(g => (S.g[g.id] || 0) >= .8).length;
+  const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+  const wAvg = avg(Object.values(S.wr).map(w => w.score));
+  const hrs = SECS.reduce((a, [k]) => a + totalBy(k), 0) / 3600;
+  const vel = hrs > .25 ? kn / hrs : null;
+  const ret = S.ret.n >= 10 ? S.ret.c / S.ret.n : null, gap = S.ret.n ? S.ret.gap / S.ret.n : 0;
+  const stab = ret && ret < 1 && gap ? -gap / Math.log(ret) : null;
+  const secs = [
+    ['read', `${Object.keys(S.r).length} / ${TX.length} ტექსტი · გამოთქმა ${Object.keys(S.ph).length} / ${PHON.length}`, Object.keys(S.r).length + Object.keys(S.ph).length, TX.length + PHON.length],
+    ['words', `ნასწავლი ${kn} / ${ALL.length} · მყარად ${so}`, kn, ALL.length],
+    ['gram', `კარგად ნასწავლი თემა (80%+): ${gDone} / ${GRAM.length}`, gDone, GRAM.length],
+    ['write', `დავალებები ${Object.keys(S.wr).length} / ${TASKS.length}${Object.keys(S.wr).length ? ' · საშუალო ქულა ' + Math.round(wAvg * 100) + '%' : ''}`, Object.keys(S.wr).length, TASKS.length],
+    ['speak', `ხმამაღლა ნათქვამი ფრაზა: ${Math.min(S.sp, ALLP.length)} / ${ALLP.length}`, Math.min(S.sp, ALLP.length), ALLP.length]];
+  const col = {read: 'var(--rd)', words: 'var(--wd)', gram: 'var(--gm)', write: 'var(--wt)', speak: 'var(--sp)'};
   $('#v-stats').innerHTML = `<h1>პროგრესი</h1>
-  <p class="mut">სწავლაში დახარჯული დრო ${fmtMin(studyAll)} · აპში სულ ${fmtMin(appAll)} · ${streak()} დღე ზედიზედ</p>
+  <p class="mut">რას აკეთებ სწორად და რამდენი იცი.</p>
   <div class="kpis">
-    <div class="kpi"><b>${kn}</b><span>ნასწავლი სიტყვა (${ALL.length}-დან)</span></div>
-    <div class="kpi"><b>${so}</b><span>მყარად ათვისებული (3+ გამეორება სხვადასხვა დღეს)</span></div>
+    <div class="kpi"><b>${kn}</b><span>ნასწავლი სიტყვა ${ALL.length}-დან</span></div>
+    <div class="kpi"><b>${tot.n ? pc(tot.c, tot.n) + '%' : '—'}</b><span>სწორი პასუხები: ${tot.c} / ${tot.n}</span></div>
     <div class="kpi"><b>${doneDays()}</b><span>გავლილი დღე</span></div>
-    <div class="kpi"><b>${a7.n ? Math.round(a7.c / a7.n * 100) + '%' : '—'}</b><span>სიზუსტე ბოლო 7 დღეში</span></div>
+    <div class="kpi"><b>${so}</b><span>მყარად ათვისებული სიტყვა</span></div>
   </div>
-  <h2>სწავლის დრო, ბოლო 14 დღე</h2>
-  <div class="chart goal">${per.map(o => `<div class="col" title="${Math.round(SECS.reduce((a, [k]) => a + (o[k] || 0), 0) / 60)} წთ">${SECS.map(([k, , c]) => `<i style="height:${(o[k] || 0) / 60 / maxM * 100}%;background:${c}"></i>`).join('')}</div>`).join('')}<div class="goalline" style="bottom:${S.mins / maxM * 100}%"></div></div>
-  <div class="xl">${days.map(d => `<span>${d.getDate()}</span>`).join('')}</div>
-  <div class="legend">${SECS.map(([, n, c]) => `<span><i style="background:${c}"></i>${n}</span>`).join('')}<span>- - - დღიური მიზანი ${S.mins} წთ</span></div>
-  <h2>დროის განაწილება და გეგმა</h2><p class="mut sm">ზოლი — შენი ფაქტობრივი წილი, ხაზი — ამ კვირის გეგმა.</p>
-  ${SECS.map(([k, n, c]) => `<div class="hb"><span>${n}</span><span class="t"><i style="width:${pc(tot[k], studyAll)}%;background:${c}"></i><s style="left:${avgShare[k] * 100}%"></s></span><span class="mut">${fmtMin(tot[k])}</span></div>`).join('')}
-  <h2>რა ისწავლე</h2>
-  ${[['A1 ეტაპის სიტყვები', known(A1W), A1W.length], ['A2 ეტაპის სიტყვები (სულ)', kn, ALL.length], ['სიტყვები (მყარად)', so, ALL.length], ['გრამატიკის თემები (80%+)', gDone, GRAM.length], ['გამოთქმის ნაწილები', Object.keys(S.ph).length, PHON.length], ['წაკითხული ტექსტები', Object.keys(S.r).length, TX.length], ['წერითი დავალებები', Object.keys(S.wr).length, TASKS.length], ['ხმამაღლა ნათქვამი ფრაზები', Math.min(S.sp, ALLP.length), ALLP.length]].map(([n, a, b]) => `<div class="hb"><span>${n}</span><span class="t"><i style="width:${pc(a, b)}%;background:var(--acc)"></i></span><span class="mut">${a} / ${b}</span></div>`).join('')}
-  <h2>როგორ სწავლობს შენი ტვინი</h2>
-  <div class="card">
-  <h3 style="margin-top:0">1. სწავლის სიჩქარე</h3>
-  <div class="formula">v = ნასწავლი სიტყვები ÷ სწავლის საათები</div>
-  <p>${vel ? `შენი სიჩქარე: <b>${vel.toFixed(1)} სიტყვა საათში</b> (${kn} სიტყვა, ${hrs.toFixed(1)} სთ).` : 'მონაცემები ჯერ ცოტაა: ისწავლე სულ მცირე 15 წუთი.'}</p>
-  <h3>2. დავიწყების მრუდი</h3>
-  <div class="formula">R = e<sup>−t / S</sup></div>
-  <p>R — ალბათობა, რომ სიტყვა გახსოვს; t — დღეები ბოლო გამეორებიდან; S — მეხსიერების სიმყარე. ყოველი წარმატებული გამეორება S-ს ზრდის, ამიტომ აპი სიტყვებს 1, 2, 4, 7, 15 და 30 დღის შემდეგ გიბრუნებს (Leitner-ის სისტემა).</p>
-  <h3>3. შენი დამახსოვრება</h3>
-  <div class="formula">r = სწორი პასუხები ≥1 დღის შემდეგ ÷ ყველა ასეთი გამეორება</div>
-  <p>${ret != null ? `შენი r = <b>${Math.round(ret * 100)}%</b> (${S.ret.n} გამეორება, საშუალოდ ${gap.toFixed(1)} დღის შემდეგ).${stab ? ` აქედან შენი მეხსიერების სიმყარე S ≈ <b>${stab.toFixed(1)} დღე</b> (S = −t ÷ ln r).` : ''} ${ret >= .85 ? 'მაღალი დამახსოვრებაა: შეგიძლია დღეში მეტი ახალი სიტყვა აიღო.' : ret >= .7 ? 'კარგი ბალანსია ახალსა და გამეორებას შორის.' : 'ბევრი სიტყვა გავიწყდება: ნაკლები ახალი სიტყვა და მეტი გამეორება გჭირდება.'}` : 'გამოჩნდება მას შემდეგ, რაც სიტყვებს სხვადასხვა დღეს 10-ჯერ მაინც გაიმეორებ.'}</p>
-  <h3>4. პროგნოზი</h3>
-  <div class="formula">დღეები = (მიზანი − ნასწავლი) ÷ (v × დღიური საათები)</div>
-  <p>${vel && perDay ? `დღეში საშუალოდ ${Math.round(perDay)} წთ სწავლით: A1-ის ლექსიკამდე (~650 სიტყვა) დაახლოებით <b>${proj(650)} დღე</b>, A2-მდე (~1300) — <b>${proj(1300)} დღე</b>. აპში ${ALL.length} სიტყვაა; დანარჩენი კითხვიდან მოდის.` : 'გამოჩნდება პირველი სასწავლო დღეების შემდეგ.'}</p>
-  <p class="mut sm" style="margin:0">ეს შეფასებებია შენი მონაცემებიდან, არა ზუსტი გაზომვა. დრო ითვლება მხოლოდ მაშინ, როცა აპი ღიაა და აქტიურად იყენებ.</p>
-  </div>
-  <h2>რა შედის A1 და A2 დონეში</h2>
-  <div class="card"><p><b>A1</b> — დაახლოებით 650 სიტყვა. შეგიძლია: თავის წარდგენა, მარტივი კითხვები და პასუხები შენზე, ყოველდღიური ფრაზები (მაღაზია, კაფე, დრო, ფასი), მოკლე ფორმის შევსება და მოკლე შეტყობინების დაწერა.</p>
-  <p><b>A2</b> — დაახლოებით 1300 სიტყვა ჯამში. შეგიძლია: საუბარი ნაცნობ თემებზე (ოჯახი, სამსახური, საყიდლები, მოგზაურობა, ექიმი), წარსულზე მოყოლა, თხოვნა და უარი, აზრის მარტივად გამოთქმა, მოკლე პირადი და ოფიციალური მეილის დაწერა.</p>
-  <p><b>გრამატიკა A1:</b> sein/haben, აწმყო, არტიკლები, მრავლობითი, nicht/kein, კითხვები, Akkusativ, კუთვნილებითი, მოდალური ზმნები, მოცილებადი ზმნები, ბრძანებითი, დროისა და ადგილის წინდებულები.</p>
-  <p style="margin:0"><b>გრამატიკა A2:</b> Perfekt (haben/sein), Präteritum (war/hatte), Dativ, სად?/საით? წინდებულები, შედარება, weil/dass/wenn, Konjunktiv II (könnten, würden), უკუქცევითი ზმნები, ზედსართავის დაბოლოებები.</p></div>
+  <h2>ნაწილების მიხედვით</h2>
+  ${secs.map(([k, detail, a, b]) => `<div class="card ps"><div class="pst"><b style="color:${col[k]}">${SECNAME[k]}</b><span><b>${sc(k).n ? pc(sc(k).c, sc(k).n) + '%' : '—'}</b> <span class="mut sm">სწორი ${sc(k).c} / ${sc(k).n}</span></span></div><div class="meter"><i style="width:${pc(a, b)}%;background:${col[k]}"></i></div><div class="mut sm">${detail}</div></div>`).join('')}
+  <h2>გრამატიკა თემების მიხედვით</h2><p class="mut sm">საუკეთესო შედეგი თითო თემაში.</p>
+  ${GRAM.map(g => `<div class="hb"><a href="#g-${g.id}">${esc(g.t)}</a><span class="t"><i style="width:${Math.round((S.g[g.id] || 0) * 100)}%;background:var(--gm)"></i></span><span class="mut">${S.g[g.id] != null ? Math.round(S.g[g.id] * 100) + '%' : '—'}</span></div>`).join('')}
+  <h2>სიტყვები თემების მიხედვით</h2>
+  ${CATS.map(c => `<div class="hb"><a href="#w-${c.id}">${esc(c.t)}</a><span class="t"><i style="width:${pc(known(c.words), c.words.length)}%;background:var(--wd)"></i></span><span class="mut">${known(c.words)} / ${c.words.length}</span></div>`).join('')}
+  <details class="card"><summary><b>როგორ სწავლობს შენი ტვინი</b></summary>
+  <h3>სწავლის სიჩქარე</h3><div class="formula">v = ნასწავლი სიტყვები ÷ სწავლის საათები</div>
+  <p>${vel ? `<b>${vel.toFixed(1)} სიტყვა საათში</b>.` : 'გამოჩნდება 15 წუთი სწავლის შემდეგ.'}</p>
+  <h3>დავიწყების მრუდი</h3><div class="formula">R = e<sup>−t / S</sup></div>
+  <p>R — ალბათობა, რომ სიტყვა გახსოვს; t — დღეები ბოლო გამეორებიდან; S — მეხსიერების სიმყარე. ყოველი სწორი გამეორება S-ს ზრდის, ამიტომ აპი სიტყვებს 1, 2, 4, 7, 15 და 30 დღის შემდეგ გიბრუნებს.</p>
+  <h3>შენი დამახსოვრება</h3><div class="formula">r = სწორი პასუხები ≥1 დღის შემდეგ ÷ ყველა ასეთი გამეორება</div>
+  <p style="margin:0">${ret != null ? `r = <b>${Math.round(ret * 100)}%</b>${stab ? `, მეხსიერების სიმყარე S ≈ <b>${stab.toFixed(1)} დღე</b>` : ''}. ${ret >= .85 ? 'შეგიძლია მეტი ახალი სიტყვა აიღო.' : ret >= .7 ? 'კარგი ბალანსია.' : 'მეტი გამეორება გჭირდება.'}` : 'გამოჩნდება, როცა სიტყვებს სხვადასხვა დღეს 10-ჯერ მაინც გაიმეორებ.'}</p>
+  </details>
+  <details class="card"><summary><b>რა შედის A1 და A2 დონეში</b></summary>
+  <p style="margin-top:10px"><b>A1</b> — დაახლოებით 650 სიტყვა: თავის წარდგენა, მარტივი კითხვა-პასუხი, ყოველდღიური ფრაზები, მოკლე შეტყობინება.</p>
+  <p><b>A2</b> — დაახლოებით 1300 სიტყვა ჯამში: საუბარი ნაცნობ თემებზე, წარსულზე მოყოლა, თხოვნა და უარი, აზრის გამოთქმა, მარტივი მეილი.</p>
+  <p><b>გრამატიკა A1:</b> sein/haben, აწმყო, არტიკლები, მრავლობითი, nicht/kein, კითხვები, Akkusativ, კუთვნილებითი, მოდალური და მოცილებადი ზმნები, ბრძანებითი, წინდებულები.</p>
+  <p style="margin:0"><b>გრამატიკა A2:</b> Perfekt, Präteritum, Dativ, სად?/საით? წინდებულები, შედარება, weil/dass/wenn, Konjunktiv II, sich-ზმნები, ზედსართავის დაბოლოებები.</p></details>
   <h2>პარამეტრები</h2>
   <div class="card">
     <div class="row"><label for="mins2" style="flex:2">დღიური დრო</label><select id="mins2" style="flex:1">${[30, 45, 60].map(v => `<option value="${v}" ${S.mins === v ? 'selected' : ''}>${v} წთ</option>`).join('')}</select></div>
     <p></p><div class="row"><button data-a="unlock">${S.all ? 'გზის ჩაკეტვა თანმიმდევრობით' : 'ყველა დღის გახსნა'}</button><button data-a="backup">ასლის კოპირება</button></div>
     <p></p><div class="row"><button data-a="restore">ასლის აღდგენა</button><button data-a="reset" id="resetb">პროგრესის წაშლა</button></div>
     <div id="bk"></div>
-    <p class="mut sm" style="margin:12px 0 0">${INSTALL ? '' : 'ინსტალაცია: iPhone-ზე Safari-ში „Share“ → „Add to Home Screen“. Android-სა და კომპიუტერზე Chrome-ის მენიუ → „Install app“. დაინსტალირებული აპი ინტერნეტის გარეშეც მუშაობს.'}</p>
-    ${INSTALL ? '<button class="pri wide" data-a="install">აპის დაინსტალირება</button>' : ''}
+    ${INSTALL ? '<p></p><button class="pri wide" data-a="install">აპის დაინსტალირება</button>' : '<p class="mut sm" style="margin:12px 0 0">ინსტალაცია: iPhone-ზე Safari-ში „გაზიარება“ → „Add to Home Screen“. Android-ზე Chrome-ის მენიუ → „Install app“.</p>'}
   </div>`;
 }
 
@@ -490,7 +474,7 @@ function recognize() {
   SP.rec = true; drawSP();
   r.onresult = e => { const alts = [...e.results[0]].map(a => a.transcript); const tgt = toks(norm(SP.ph[SP.i].de)); let best = 0, bt = alts[0];
     alts.forEach(t => { const h = toks(norm(t)); const hit = tgt.filter(w => h.includes(w)).length; const sc = Math.round(hit / tgt.length * 100); if (sc > best) { best = sc; bt = t; } });
-    SP.heard = bt; SP.score = best; if (best >= 70) SP.ok++; };
+    SP.heard = bt; SP.score = best; if (best >= 70) SP.ok++; logAcc(best >= 70); };
   r.onerror = () => { SP.heard = ''; tip('მიკროფონი მიუწვდომელია. ნება დართე ბრაუზერის პარამეტრებში.'); };
   r.onend = () => { SP.rec = false; drawSP(); };
   try { r.start(); } catch (e) { SP.rec = false; drawSP(); }
