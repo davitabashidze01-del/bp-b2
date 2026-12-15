@@ -1,4 +1,4 @@
-import { importFile, segLang } from './import.js?v=2';
+import { importFile, importImages, isImage, segLang } from './import.js?v=3';
 
 const $app = document.getElementById('app');
 const audio = document.getElementById('audio');
@@ -192,6 +192,7 @@ const icon = {
   next: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4h-4"/></svg>',
   mark: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg>',
   markOn: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg>',
+  camera: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6H8l1.5-2h5L16 6h1.5A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.5"/></svg>',
   trash: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>'
 };
 function fmtTime(sec) {
@@ -401,8 +402,9 @@ function renderLibrary() {
   <main class="page" id="drop">
     <header class="bar">
       <h1 class="sr">ბიბლიოთეკა</h1>
-      <label class="upload">${icon.upload}<span>ფაილის ატვირთვა<small>PDF · EPUB · Word · PowerPoint · TXT</small></span>
-        <input type="file" id="file" accept=".pdf,.epub,.docx,.pptx,.txt,.md" hidden></label>
+      <label class="upload">${icon.upload}<span>ფაილის ატვირთვა<small>ნებისმიერი ფაილი ან ფოტო</small></span>
+        <input type="file" id="file" multiple hidden></label>
+      <label class="icon-btn cam" aria-label="ფოტოს გადაღება">${icon.camera}<input type="file" id="cam" accept="image/*" capture="environment" hidden></label>
       <a class="icon-btn" href="#/settings" aria-label="პარამეტრები">${icon.gear}</a>
     </header>
     ${importing ? `<div class="card importing" role="status"><div class="spinner"></div><span>${esc(importing.name)}<small>${esc(importing.step || 'იხსნება…')}</small></span></div>` : ''}
@@ -421,11 +423,13 @@ function renderLibrary() {
     : `<p class="empty">ატვირთეთ წიგნი ან დოკუმენტი.</p>`}
   </main>`;
   const input = document.getElementById('file');
-  input.onchange = () => input.files[0] && addFile(input.files[0]);
+  input.onchange = () => input.files.length && addFiles([...input.files]);
+  const cam = document.getElementById('cam');
+  cam.onchange = () => cam.files.length && addFiles([...cam.files]);
   const drop = document.getElementById('drop');
   drop.ondragover = (e) => { e.preventDefault(); drop.classList.add('drag'); };
   drop.ondragleave = () => drop.classList.remove('drag');
-  drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove('drag'); const f = e.dataTransfer.files[0]; if (f) addFile(f); };
+  drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove('drag'); if (e.dataTransfer.files.length) addFiles([...e.dataTransfer.files]); };
   $app.querySelectorAll('[data-del]').forEach((b) => b.onclick = async () => {
     const m = metas.find((x) => x.id === b.dataset.del);
     if (!m || !confirm(`წაიშალოს „${m.title}“?`)) return;
@@ -436,23 +440,36 @@ function renderLibrary() {
 const pct = (m) => (m.segCount ? Math.round((100 * (m.pos || 0)) / Math.max(1, m.segCount - 1)) : 0);
 const remaining = (m) => (m.chars * (1 - pct(m) / 100)) / CHARS_PER_SEC;
 
-async function addFile(file) {
-  importing = { name: file.name, step: '' };
+// Several photos at once become one document; other files are opened one by one.
+async function addFiles(files) {
+  const images = files.filter(isImage);
+  const others = files.filter((f) => !isImage(f));
+  let last = null;
+  if (images.length) last = await addFile(images.length > 1 ? images : images[0], true);
+  for (const f of others) last = (await addFile(f, false)) || last;
+  if (last) location.hash = `#/book/${last}`;
+}
+async function addFile(file, images) {
+  const list = Array.isArray(file) ? file : [file];
+  importing = { name: list.length > 1 ? `${list.length} ფოტო` : list[0].name, step: '' };
   renderLibrary();
   try {
-    const b = await importFile(file, (step) => { importing.step = step; const s = document.querySelector('.importing small'); if (s) s.textContent = step; });
+    const report = (step) => { importing.step = step; const s = document.querySelector('.importing small'); if (s) s.textContent = step; };
+    const b = images ? await importImages(list, report) : await importFile(list[0], report);
     const m = { id: b.id, title: b.title, type: b.type, lang: b.lang, chars: b.chars, segCount: b.segs.length, addedAt: b.addedAt, pos: 0, marks: [], mistakes: [], opened: Date.now() };
     delete b.pos; delete b.marks; delete b.mistakes;
     await dbPut('content', b);
     await dbPut('meta', m);
     importing = null;
     await loadMetas();
-    location.hash = `#/book/${b.id}`;
+    renderLibrary();
+    return b.id;
   } catch (err) {
     importing = null;
-    const msg = { scan: 'ეს PDF სურათებისგანაა (სკანი). სურათიდან კითხვა შემდეგ ვერსიაში დაემატება.', type: 'ეს ფორმატი ჯერ არ იხსნება.', empty: 'ფაილში ტექსტი ვერ მოიძებნა.' }[err.message] || 'ფაილის გახსნა ვერ მოხერხდა.';
-    toast(msg);
+    const msg = { type: 'ეს ფაილი ტექსტს არ შეიცავს ან ჯერ არ იხსნება.', empty: 'ფაილში ტექსტი ვერ მოიძებნა.' }[err.message] || 'ფაილის გახსნა ვერ მოხერხდა.';
+    toast(`${list[0].name}: ${msg}`);
     renderLibrary();
+    return null;
   }
 }
 

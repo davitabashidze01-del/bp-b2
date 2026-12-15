@@ -123,3 +123,4 @@ mark { background: var(--hl); color: inherit; border-radius: 3px; }
 .badge { font-size: 12px; font-weight: 600; color: var(--accent-ink); background: var(--accent-soft); padding: 6px 10px; border-radius: 999px; }
 .pct { font-size: 13px; font-weight: 600; color: var(--muted); min-width: 44px; text-align: right; }
 .link { border: 0; background: none; color: var(--accent-ink); font-weight: 600; padding: 6px 0; }
+.cam { cursor: pointer; border: 1px solid var(--line); background: var(--card); width: 52px; height: 52px; border-radius: 16px; }

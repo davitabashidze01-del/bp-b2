@@ -4,7 +4,7 @@
 
 უფასო PWA აპი ტელეფონისა და კომპიუტერისთვის. რეგისტრაცია არ სჭირდება, ყველაფერი მოწყობილობაზე რჩება.
 
-- ფორმატები: PDF, EPUB, Word (DOCX), PowerPoint (PPTX), TXT
+- ფორმატები: PDF (დასკანერებულიც), EPUB, Word (DOCX, DOC), PowerPoint (PPTX, PPT), ODT, ODP, RTF, HTML, FB2, TXT, ფოტოები (JPG, PNG…) და კამერით გადაღებული გვერდები
 - ენა ავტომატურად ამოიცნობა: ქართული, English, Deutsch (ქართულ ტექსტში უცხო წინადადება თავისი ხმით იკითხება)
 - ხმა ჩაშენებულია (Piper): მოდელი ერთხელ ჩამოიტვირთება, შემდეგ ყველაფერი ოფლაინ მუშაობს
 - წიგნის შიგნით: კითხვა, შინაარსი, ტესტი (უსასრულო, წიგნის ტექსტიდან), სანიშნეები, ძებნა
@@ -20,5 +20,6 @@
 ## ლიცენზიები
 - ONNX Runtime Web 1.18.0: MIT
 - piper-phonemize WASM (@diffusionstudio/piper-wasm 1.0.0): MIT, შეიცავს espeak-ng-ს (GPL-3.0, წყარო: github.com/espeak-ng/espeak-ng)
+- Tesseract.js 6.0.1 + tesseract.js-core 6.1.2: Apache-2.0 · ენების მონაცემები (tessdata_fast: kat, eng, deu): Apache-2.0
 - pdf.js 4.10.38: Apache-2.0 · mammoth 1.10.0: BSD-2-Clause · JSZip 3.10.1: MIT
 - ხმები (rhasspy/piper-voices, Hugging Face): ka_GE natia, en_US lessac, de_DE thorsten. თითოეულის პირობები მის MODEL_CARD-შია; პირადი გამოყენებისთვის თავისუფალია.
