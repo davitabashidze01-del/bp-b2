@@ -73,7 +73,7 @@ function next(){const m=ses;m.err={};m.bad=0;m.hint=false;m.show=-1;m.ka=false;m
 const know=q=>{S.known[q.k]=1;delete S.miss[q.k];delete S.pos[q.k];save()};
 /* the Georgian line: always there with visible text, a hint when typing from memory */
 const line=()=>{const q=cur();return q.long?ses.ka?around(q.x,ses.pos):"":en()&&S.cfg.hide&&!ses.ka?"":q.p};
-const bar=()=>{$("hi").hidden=!S.cfg.hide&&!cur().long;const t=line();$("ka").textContent=t;$("ka").hidden=!t&&!cur().long};
+const bar=()=>{$("hi").hidden=!S.cfg.hide&&!cur().long;const t=line();$("ka").textContent=t;$("ka").hidden=!t&&!cur().long;follow()};
 /* the longest known term that stands at the cursor in a text, with its translation */
 function around(x,p){let best=null;const low=x.toLowerCase();for(const w of DATA.words){const e=w.e.toLowerCase();if(e.length<3||best&&e.length<=best.e.length)continue;for(let i=low.indexOf(e,Math.max(0,p-e.length));i>=0&&i<=p;i=low.indexOf(e,i+1))if(!/[a-z]/.test(low[i-1]||"")&&!/[a-z]/.test(low[i+e.length]||"")){best=w;break}}return best?best.e+" = "+best.k:""}
 function cell(i){const c=cells[i],x=cur().x[i],p=ses.pos;if(!c)return;const sp=/\s/.test(x);

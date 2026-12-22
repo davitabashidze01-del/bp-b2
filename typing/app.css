@@ -28,7 +28,8 @@ dl{margin:0}dt{font-weight:600}dd{margin:0 0 10px;color:var(--soft)}
 #more h3{margin:14px 0 6px}
 /* typing */
 #run{height:100dvh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
-.bars{padding-block:10px}
+.bars{padding-block:10px;flex-wrap:nowrap}.bars button{white-space:nowrap;flex:none}
+.term,.ka{flex:none}
 .mid{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding-block:4px}
 .term{font-size:clamp(26px,5.6vw,46px);line-height:1.2;font-weight:600;margin:0;text-wrap:balance;overflow-wrap:break-word}
 .term.sm{font-size:clamp(18px,2.8vw,22px)}
@@ -46,5 +47,5 @@ dl{margin:0}dt{font-weight:600}dd{margin:0 0 10px;color:var(--soft)}
 .stage .kb .wide{max-width:none;flex:6;font-size:16px}
 .kb small{display:block;font-size:11px}
 @media(pointer:coarse){.kb small{display:none}}
-@media(max-width:480px){.units{gap:5px}.bars button{padding-inline:11px}}
+@media(max-width:480px){.units{gap:5px}.bars button{padding-inline:10px}.stat{font-size:14px}.bars{gap:6px}}
 @media(max-height:640px){.stage .kb button{min-height:38px}.bars{padding-block:5px}}
