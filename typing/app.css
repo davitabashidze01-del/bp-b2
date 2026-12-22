@@ -26,14 +26,20 @@ summary{cursor:pointer;min-height:44px;padding:9px 0;font-weight:600}
 dl{margin:0}dt{font-weight:600}dd{margin:0 0 10px;color:var(--soft)}
 .known{display:flex;flex-wrap:wrap;gap:6px}.known button{min-height:40px;padding:4px 12px}
 #more h3{margin:14px 0 6px}
+/* reading list */
+.bar{position:sticky;top:0;z-index:1;padding-block:calc(8px + env(safe-area-inset-top)) 8px}.bar h1{font-size:20px}
+#list h2{margin:22px 0 6px}#list{padding-bottom:40px}
+.wd{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;padding:12px 0;border-bottom:1px solid var(--line);content-visibility:auto;contain-intrinsic-size:auto 110px}
+.wd p{margin:0;grid-column:1}.wd p:first-child b{display:block;font-size:18px}.wd button{grid-column:2;grid-row:1/4;align-self:center}
 /* typing */
 #run{height:100dvh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
 .bars{padding-block:10px;flex-wrap:nowrap}.bars button{white-space:nowrap;flex:none}
 .term,.ka{flex:none}
-.mid{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding-block:4px}
+.mid{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:safe center;overflow-y:auto;padding-block:4px}
 .term{font-size:clamp(26px,5.6vw,46px);line-height:1.2;font-weight:600;margin:0;text-wrap:balance;overflow-wrap:break-word}
 .term.sm{font-size:clamp(18px,2.8vw,22px)}
 .ka{color:#d9c9e4;margin:6px 0 0;min-height:1.5em}#tm{cursor:pointer}
+.tr{flex:none;color:#d9c9e4;margin:12px 0 0}
 .txt{position:relative;font-size:clamp(23px,4.4vw,36px);line-height:1.5;color:var(--ghost);overflow-wrap:break-word;margin:18px 0 0}
 .txt.l{font-size:clamp(20px,2.8vw,26px);line-height:1.7;overflow-y:auto;overscroll-behavior:contain;margin-top:10px}
 .txt .w{white-space:nowrap}.txt i{font-style:normal;border-bottom:3px solid transparent}
@@ -45,7 +51,6 @@ dl{margin:0}dt{font-weight:600}dd{margin:0 0 10px;color:var(--soft)}
 .stage .kb button{flex:1 1 0;max-width:66px;min-height:46px;padding:0;font-size:20px;border-radius:8px;background:#3a2149;border-color:#533567;line-height:1.1}
 .stage .kb button.nx{background:var(--lit);color:var(--stage);border-color:var(--lit)}
 .stage .kb .wide{max-width:none;flex:6;font-size:16px}
-.kb small{display:block;font-size:11px}
-@media(pointer:coarse){.kb small{display:none}}
+@media(max-width:340px){.bars button{padding-inline:7px!important}}
 @media(max-width:480px){.units{gap:5px}.bars button{padding-inline:10px}.stat{font-size:14px}.bars{gap:6px}}
 @media(max-height:640px){.stage .kb button{min-height:38px}.bars{padding-block:5px}}
