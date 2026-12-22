@@ -21,3 +21,6 @@
 
 ## კითხვა (`reader/`)
 წიგნების ხმამაღლა კითხვის აპი, ინტერნეტისა და რეგისტრაციის გარეშე: https://davitabashidze01-del.github.io/bp-b2/reader/ · დეტალები: `reader/README.md`.
+
+## ბეჭდვა (`typing/`)
+ტერმინების, განმარტებებისა და ტექსტების ბეჭდვის ვარჯიში: https://davitabashidze01-del.github.io/bp-b2/typing/ · დეტალები: `typing/README.md`.
