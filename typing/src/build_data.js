@@ -17,8 +17,8 @@ for(const [u,e,k,d,x] of L.V)add(u,e,k,d,x,1);
 for(const u in CLASS)for(const [e,k,x] of CLASS[u])add(+u,e,k,'',x,1);
 for(const U of UNITS)for(const [e,k,x] of U.w)add(U.n,e,k,'',x,1);
 for(const u in BOLD)for(const [e,k,x] of BOLD[u])add(+u,e,k,'',x,2);
-// terms from the learner's own presentations, then definitions written for this app
-for(const [u,e,k,d] of J(__dirname+'/deck.json'))add(u,e,k,d,'',1);
+// coursebook glossary words the older apps lack, terms from the learner's own presentations, then definitions written for this app
+for(const [u,e,k,d] of [...J(__dirname+'/glossary.json'),...J(__dirname+'/deck.json')])add(u,e,k,d,'',1);
 const unused=[];for(const l of fs.readFileSync(__dirname+'/defs.txt','utf8').trim().split('\n')){const [,u,e,d]=l.match(/^(\d)\|(.+?) = (.+)$/),w=seen[u+'|'+e.toLowerCase()];if(w)w.d=d;else unused.push(e)}
 if(unused.length)console.log('no such term',unused);
 // Georgian translation of each definition

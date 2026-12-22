@@ -1,4 +1,4 @@
-const C="typing-v3",V="?v=3";
+const C="typing-v4",V="?v=4";
 const F=["./","index.html","app.css"+V,"data.js"+V,"app.js"+V,"manifest.json","icon-192.png","icon-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(f=>new Request(f,{cache:"reload"})))).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("typing-")&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
