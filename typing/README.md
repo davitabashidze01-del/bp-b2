@@ -6,7 +6,7 @@
 
 - `index.html`, `app.css`, `app.js`: აპი (build-ის გარეშე)
 - `data.js`: გენერირებულია, ხელით არ შეცვალო. `node typing/src/build_data.js` (საჭიროა `business-english` რეპო `bp-b2`-ის გვერდით)
-- `src/defs.txt`: განმარტებები `unit|term = definition` · `src/defs_ka.txt`: განმარტებების ქართული თარგმანი · `src/deck.json`: პრეზენტაციების ტერმინები · `src/book_writing.json`: წიგნის writing დავალებები
+- `src/defs.txt`: განმარტებები `unit|term = definition` · `src/defs_ka.txt`: განმარტებების ქართული თარგმანი · `src/deck.json`: პრეზენტაციების ტერმინები · `src/book_writing.json`: წიგნის writing დავალებების (1.5–8.5) საკუთარი სანიმუშო პასუხები, არა წიგნის ტექსტები
 - `sw.js`: offline cache. ცვლილების შემდეგ გაზარდე `C` და `V` აქ და `?v=` index.html-ში.
 
 `main`-ში მოხვედრის შემდეგ: https://davitabashidze01-del.github.io/bp-b2/typing/

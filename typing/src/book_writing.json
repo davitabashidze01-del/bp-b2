@@ -1,4 +1,196 @@
 [
-{"u":1,"t":"Company news blog (1.5)","ka":"დაწერე კომპანიის ბლოგი: მომავალი თვიდან შემოდის მოქნილი სამუშაო საათები და dress-down Friday. შესავალი, დეტალები, დასკვნა.","task":"Write a company news blog (150-200 words). Your company is introducing flexible working hours and dress-down Fridays from next month. Introduce, inform, conclude.","n":[150,200],"use":["Great news!","The company is happy to announce that...","Staff are sure to be delighted.","The changes are due to come into place next month.","Although this is exciting, you are likely to have questions.","Don't hesitate to contact the HR team.","Click on the link to find out more."],"words":["flexibility","dress code","work-life balance","atmosphere","staff"],"m":"Work when it suits you!\nGreat news! The company is happy to announce that flexible working hours are coming. The changes are due to come into place next month, and staff are sure to be delighted.\nFrom 1 March you can start work at any time between 7 a.m. and 10 a.m. Everyone is supposed to be in the office from 10 a.m. to 3 p.m., because this is when we hold meetings. We are also introducing dress-down Fridays, so you can wear business casual clothes at the end of the week. We believe this flexibility will improve your work-life balance and create a better atmosphere in the office.\nAlthough this is exciting, you are likely to have questions about how it will work in your team. Your manager will be holding short meetings next week to explain the details. If you have any concerns, don't hesitate to contact the HR team. Click on the link to find out more. We would welcome any comments you might have!"},
-{"u":6,"t":"Company newsletter (6.5)","ka":"დაწერე კომპანიის შიდა ბიულეტენი: რა მოხდა ახლახან, რა ხდება ახლა, რა იგეგმება და რას სთხოვ თანამშრომლებს.","task":"Write a company newsletter (180-200 words): one recent news item, one current news item, one future plan and one request to staff.","n":[180,200],"use":["We are proud to announce that...","At the moment, we are...","As a result,...","Next year, we are going to...","We encourage all staff to participate in...","We would love to hear your ideas."],"words":["responsible","volunteer","recycled","waste","ethical"],"m":"Green News - December issue\nWe are proud to announce that our company has won the City Award for Responsible Business. Last month our staff planted 500 trees in the park near our office, and many of you have volunteered at the local food bank. Thank you all!\nAt the moment, we are changing the way we buy materials. All our paper is now sourced from recycled suppliers, and a new recycling area is being built on the ground floor. As a result, we expect to cut our waste by 30 percent.\nNext year, we are going to introduce two days of paid voluntary work for every employee. We will also publish a short report on our profits, people and planet, so that everyone can see our progress. We would love to hear your ideas: please send them to the HR team by 20 January. The best idea will win a weekend for two in Kakheti!\nThank you for helping us to become a more ethical company."}
+ {
+  "u": 1,
+  "t": "Company news blog (1.5)",
+  "ka": "დაწერე კომპანიის ბლოგი: მომავალი თვიდან შემოდის მოქნილი სამუშაო საათები და dress-down Friday. შესავალი, დეტალები, დასკვნა.",
+  "task": "Write a company news blog (150-200 words). Your company is introducing flexible working hours and dress-down Fridays from next month. Introduce, inform, conclude.",
+  "n": [
+   150,
+   200
+  ],
+  "use": [
+   "Great news!",
+   "The company is happy to announce that...",
+   "Staff are sure to be delighted.",
+   "The changes are due to come into place next month.",
+   "Although this is exciting, you are likely to have questions.",
+   "Don't hesitate to contact the HR team.",
+   "Click on the link to find out more."
+  ],
+  "words": [
+   "flexibility",
+   "dress code",
+   "work-life balance",
+   "atmosphere",
+   "staff"
+  ],
+  "m": "Work when it suits you!\nGreat news! The company is happy to announce that flexible working hours are coming. The changes are due to come into place next month, and staff are sure to be delighted.\nFrom 1 March you can start work at any time between 7 a.m. and 10 a.m. Everyone is supposed to be in the office from 10 a.m. to 3 p.m., because this is when we hold meetings. We are also introducing dress-down Fridays, so you can wear business casual clothes at the end of the week. We believe this flexibility will improve your work-life balance and create a better atmosphere in the office.\nAlthough this is exciting, you are likely to have questions about how it will work in your team. Your manager will be holding short meetings next week to explain the details. If you have any concerns, don't hesitate to contact the HR team. Click on the link to find out more. We would welcome any comments you might have!"
+ },
+ {
+  "u": 2,
+  "t": "Email: training request (2.5)",
+  "ka": "სთხოვე ხელმძღვანელს მოლაპარაკებების კურსი და აუხსენი, რატომ გჭირდება.",
+  "task": "Write an email of about 200 words to your boss requesting a training course on negotiating and explaining why you should do it.",
+  "n": [
+   180,
+   220
+  ],
+  "use": [
+   "I am writing to request...",
+   "I would therefore like to attend...",
+   "I would appreciate it if I could...",
+   "I do not have enough experience in this area."
+  ],
+  "words": [
+   "training",
+   "skills",
+   "negotiate"
+  ],
+  "m": "Subject: Request for a negotiation course\nDear Ms Carter,\nI am writing to request a place on a training course called Learn How to Negotiate More Effectively. As I have just joined the purchasing team, I now speak to suppliers every week, but I have never had any formal training in this area.\nThe course is suitable for people who are new to negotiating. It teaches you how to prepare carefully, ask the right questions and read the reactions of the other side. It also helps you to develop a strategy for each stage of a negotiation. I believe these skills are vital, so that I can get better prices and build long-term relationships with our suppliers.\nIn addition, two important contracts end in the spring. If I complete the course before then, I will feel much more confident in those meetings, and the company could save money as a result.\nThe course lasts two days and starts on 10 March. My colleague Nino is happy to cover for me while I am away. I would also be glad to share what I learn with the rest of the team.\nI would appreciate it if you could let me know your decision by Friday, because the number of places is limited. I attach the full details for your information.\nKind regards,\nDavit"
+ },
+ {
+  "u": 3,
+  "t": "Annual report summary (3.5)",
+  "ka": "დაწერე წლიური ანგარიშის შეჯამება აქციონერებისთვის: გაყიდვები, ბაზრები, დივიდენდი და გეგმები.",
+  "task": "Write an annual report summary for your shareholders in around 200 words, using the key notes.",
+  "n": [
+   180,
+   220
+  ],
+  "use": [
+   "It was a year of...",
+   "This was largely as a result of...",
+   "We were able to raise our annual dividend.",
+   "This gives us cause to be optimistic."
+  ],
+  "words": [
+   "sales",
+   "cash flow",
+   "dividend",
+   "shares",
+   "operating costs"
+  ],
+  "m": "To our shareholders\nI am delighted to report that last year was the best in the history of our group. Total sales reached 48 billion pounds, up from 40 billion the year before. This was achieved despite an economic downturn in some of our European markets.\nOur strong results were largely due to our decision to enter new and more buoyant markets. We opened ten stores in India and four in Japan, and customers in both countries have welcomed us warmly. We also added five stores in Russia, where we were already present. As a result, we now have 2,000 stores worldwide. In Europe, the launch of our new high-end brand was a great success.\nCash flow from operations rose from 4 billion to 4.5 billion pounds. We were therefore able to raise the annual dividend to 1.34 pounds per share, compared with 1.23 pounds last year. This is the third increase in a row.\nLooking ahead, we are planning a major restructuring in order to reduce our operating costs. We also intend to buy back shares worth one billion pounds over the next three years. Although some markets remain difficult, the forecast for the coming year looks promising. Thank you for your continued trust and support."
+ },
+ {
+  "u": 4,
+  "t": "Business proposal (4.5)",
+  "ka": "დაწერე წინადადება, როგორ მოაგვაროს Willow City-მ საცობები და დაბინძურება.",
+  "task": "Write a proposal in around 200 words: how to solve traffic congestion and pollution in Willow City.",
+  "n": [
+   180,
+   220
+  ],
+  "use": [
+   "This proposal aims to...",
+   "In order to solve this problem, we need to...",
+   "The best solution is...",
+   "Although the initial investment would be high, ...",
+   "I therefore recommend that..."
+  ],
+  "words": [
+   "solution",
+   "cost",
+   "trial"
+  ],
+  "m": "Willow City transport proposal\nThis proposal aims to find a solution to the problems of traffic congestion and pollution in Willow City. The long-term strategy is to ban gas-powered vehicles from the centre in three years and to encourage more people to use public transport.\nAt present, traffic in the centre is very heavy, and this causes high levels of pollution. Moreover, private cars are parked for 95 percent of the time, so car parks take up valuable land that could be used for homes or green spaces.\nThe best solution is to replace trains and buses in the city centre with driverless, battery-powered people-movers. They would produce much less pollution, and no new infrastructure would be needed. Travel would also be cheaper for passengers, which means that more people would use the service.\nAlthough the initial investment would be high, the running costs would be lower than those of the present system. It is expected that the city would benefit from cleaner air and quieter streets within a short time.\nIn conclusion, I recommend that the city buy a small number of vehicles and run a trial before the end of the year. If the trial is successful, we could then introduce the system in the whole of the centre."
+ },
+ {
+  "u": 5,
+  "t": "Performance review summary (5.5)",
+  "ka": "დაწერე გაყიდვების მენეჯერის შეფასება: ძლიერი მხარეები და კონსტრუქციული კრიტიკა.",
+  "task": "Write a performance review summary of about 200 words for a sales manager, using the notes.",
+  "n": [
+   180,
+   220
+  ],
+  "use": [
+   "I am pleased to report that...",
+   "You demonstrate the ability to...",
+   "Although you have done a good job, ...",
+   "However, I feel that more training...",
+   "Nevertheless, I am confident that..."
+  ],
+  "words": [
+   "feedback",
+   "goals",
+   "leadership",
+   "time management"
+  ],
+  "m": "Performance review: sales manager\nI am pleased to report that you have had a successful year. You have excellent communication skills, and your instructions are always clear and concise. You also listen well and are quick to understand what customers and colleagues need.\nYou manage your team with care. You develop the skills of each person and help them to solve problems on their own. When someone does good work, you praise them, and when something goes wrong, you give constructive feedback. You also take responsibility for the actions of your team, which has earned their respect.\nYou have achieved all your goals this year, and in some cases you have exceeded them. This is a great achievement.\nHowever, there are a few areas where you could improve. Although you lead your team well in normal conditions, you sometimes lack confidence, especially when you are under pressure. In addition, your time management can be poor, and this has led to some delays. I feel that a short leadership course and some training in planning would help you with both of these points.\nNevertheless, I am confident that you will make good progress, because you are always willing to learn. Thank you for your hard work, and keep it up!"
+ },
+ {
+  "u": 6,
+  "t": "Company newsletter (6.5)",
+  "ka": "დაწერე კომპანიის შიდა ბიულეტენი: რა მოხდა ახლახან, რა ხდება ახლა, რა იგეგმება და რას სთხოვ თანამშრომლებს.",
+  "task": "Write a company newsletter (180-200 words): one recent news item, one current news item, one future plan and one request to staff.",
+  "n": [
+   180,
+   200
+  ],
+  "use": [
+   "We are proud to announce that...",
+   "At the moment, we are...",
+   "As a result,...",
+   "Next year, we are going to...",
+   "We encourage all staff to participate in...",
+   "We would love to hear your ideas."
+  ],
+  "words": [
+   "responsible",
+   "volunteer",
+   "recycled",
+   "waste",
+   "ethical"
+  ],
+  "m": "Green News - December issue\nWe are proud to announce that our company has won the City Award for Responsible Business. Last month our staff planted 500 trees in the park near our office, and many of you have volunteered at the local food bank. Thank you all!\nAt the moment, we are changing the way we buy materials. All our paper is now sourced from recycled suppliers, and a new recycling area is being built on the ground floor. As a result, we expect to cut our waste by 30 percent.\nNext year, we are going to introduce two days of paid voluntary work for every employee. We will also publish a short report on our profits, people and planet, so that everyone can see our progress. We would love to hear your ideas: please send them to the HR team by 20 January. The best idea will win a weekend for two in Kakheti!\nThank you for helping us to become a more ethical company."
+ },
+ {
+  "u": 7,
+  "t": "Email giving reasons (7.5)",
+  "ka": "მისწერე უფროსს: ახალი ქარხნის აღჭურვილობა აგვიანებს. ახსენი მიზეზი და შესთავაზე გამოსავალი.",
+  "task": "Write an email of about 200 words to your boss: there is a problem with the equipment for the new factory.",
+  "n": [
+   180,
+   220
+  ],
+  "use": [
+   "Unfortunately, ...",
+   "due to unforeseen circumstances",
+   "The main reason for the delay is...",
+   "I therefore propose that we...",
+   "I will have the information by..."
+  ],
+  "words": [
+   "deadline",
+   "supplier",
+   "delay",
+   "delivery"
+  ],
+  "m": "Subject: Equipment for the new factory\nDear Mr Lomidze,\nI am sorry to tell you that we have a serious problem with the equipment for the new factory. Due to unforeseen circumstances, it will not arrive on time, and the opening could be delayed.\nThe main reason is that our supplier has gone bankrupt. I found out this morning, when I called to confirm the delivery date. They have stopped all their work, so we will not receive any of the machines that we ordered. Unfortunately, we paid a deposit when we placed the order, and we will probably lose that money. I have asked our legal team to check if we can get any of it back.\nI know that we cannot afford to miss the opening date. I therefore propose that we look for a different supplier immediately. We need a company that can deliver quickly and at a reasonable price. I have already made a list of four possible suppliers, and I am going to contact all of them today.\nI will collect all the information by the end of the week and send you a short comparison of prices and delivery times. We can then make a decision on Monday morning.\nI apologise for the inconvenience and will keep you updated.\nBest regards,\nDavit"
+ },
+ {
+  "u": 8,
+  "t": "Press release (8.5)",
+  "ka": "დაწერე პრესრელიზი: Hasfell Supplies-ს სათაო ოფისი მუმბაიში გადააქვს.",
+  "task": "Write a press release in around 200 words about Hasfell Supplies moving its headquarters to Mumbai.",
+  "n": [
+   180,
+   220
+  ],
+  "use": [
+   "... has announced that...",
+   "The CEO said that...",
+   "He assured staff that...",
+   "It is expected that...",
+   "For further information, contact..."
+  ],
+  "words": [
+   "headquarters",
+   "redundancy",
+   "relocation",
+   "staff"
+  ],
+  "m": "Hasfell Supplies to move its headquarters to Mumbai\nHasfell Supplies, which is now part of a multinational group, has announced that it is moving its headquarters to Mumbai. The relocation will take place in December, when the new building will be ready.\nSome reports in the media have said that the move will cause job losses. The company has explained that this is not the case. All employees have been offered other jobs in the company, and several people have said that they are happy to take redundancy.\nRaj Singh, the CEO, said that he had told staff about the move before it was announced publicly. He added that he was sorry for any worry the news reports had caused. He also said that many new and exciting career opportunities were available in the group, and he promised that the company would support everyone during the change.\nNext week, managers will hold discussions with staff about their options. Interviews for positions at the new headquarters will be held in Mumbai next month. It is expected that all employees will know about their new roles before the move begins.\nHasfell Supplies has assured the public that its services to customers will continue as normal.\nFor further information, please contact the Hasfell press office."
+ }
 ]
